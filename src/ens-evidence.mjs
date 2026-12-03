@@ -28,7 +28,8 @@ export async function observeName({name,resolver:expectedResolver,owner,agent,fi
   const normalized = normalize(name);
   const node = namehash(normalized);
   const wire = toHex(packetToBytes(normalized));
-  const tip = await rpc.getBlock({blockTag:'safe'});
+  const tip = await rpc.getBlock({blockTag:'latest'});
+  if (Math.abs(Math.floor(Date.now()/1000)-Number(tip.timestamp))>90) throw new Error('Узел Sepolia отдаёт устаревший блок');
   const resolver = await rpc.getEnsResolver({name:normalized,blockNumber:tip.number,universalResolverAddress:ur.address});
   if (!equalAddress(resolver,expectedResolver) || typeof firstBlock!=='bigint' || tip.number<firstBlock) {
     throw new Error('Не подтверждены резолвер и диапазон истории имени');
