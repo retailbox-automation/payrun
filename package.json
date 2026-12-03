@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "@hiero-ledger/sdk": "2.91.0",
     "viem": "2.58.8"
   }
 }
