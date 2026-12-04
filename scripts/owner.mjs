@@ -8,6 +8,8 @@ import { createPublicClient, createWalletClient, http, isAddressEqual } from 'vi
 import { privateKeyToAccount } from 'viem/accounts';
 import { hederaTestnet } from 'viem/chains';
 import { hip755Fees } from '../spike/hedera-policy.mjs';
+import { recordAction } from '../src/run-actions.mjs';
+import { fileURLToPath } from 'node:url';
 
 const OWNER = '0.0.11713633', OWNER_EVM = '0x736fd71bb0ec50222a7dd94f2f3c5b070be17e7f', TREASURY = '0.0.11713644', TOKEN = '0.0.5449';
 const SIGN_SCHEDULE = '0x06d15889'; // IHRC755.signSchedule()
@@ -50,6 +52,8 @@ async function main() {
     const receipt = await rpc.waitForTransactionReceipt({ hash, timeout: 65_000 });
     assert.equal(receipt.status, 'success');
     print({ step: 'owner-sign', scheduleId: arg, scheduleAddress: to, evmTx: hash });
+    const at = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+    print({ step: 'run-record', file: recordAction(fileURLToPath(new URL('../web/data/runs', import.meta.url)), { type: 'owner-sign', scheduleId: arg, evmTx: hash, at }) });
   } else throw new Error('command: mandate | sign');
 }
 

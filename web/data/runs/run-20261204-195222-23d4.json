@@ -1,0 +1,76 @@
+{
+  "schema": "payrun.run/1",
+  "runId": "run-20261204-195222-23d4",
+  "startedAt": "2026-12-04T19:52:22Z",
+  "finishedAt": "2026-12-04T19:52:26Z",
+  "ens": {
+    "chainId": 11155111,
+    "rpc": "https://ethereum-sepolia-rpc.publicnode.com",
+    "universalResolver": "0xeeeeeeee14d718c2b47d9923deab1335e144eeee",
+    "parent": "payrun.eth"
+  },
+  "hedera": {
+    "network": "testnet",
+    "mirror": "https://testnet.mirrornode.hedera.com/api/v1",
+    "token": "0.0.5449",
+    "tokenDecimals": 6,
+    "owner": "0.0.11713633",
+    "treasury": "0.0.11713644",
+    "topic": "0.0.11717624"
+  },
+  "limits": {
+    "fundingCap": "180000",
+    "approvalThreshold": "200000",
+    "freshSeconds": 900
+  },
+  "payees": [
+    {
+      "name": "design.payrun.eth",
+      "resolver": "0xeCA0A2a4120F149c6Cc9b770cc39f0E8169df7aa",
+      "owner": "0xa10162AaB281754bb7017248cb6209CF69e1FCA6",
+      "agent": "0x9502fe1EDD3E9E5047DB2e846189e2FcBe39E644",
+      "address": "0x1a30bda23ca208e373037ffdb98ac87df102f6f1",
+      "accountId": "0.0.11733784",
+      "preference": "0x00010000020128140000000000000000000000000000000000001549",
+      "tokenMatches": true,
+      "changeAuthor": "agent",
+      "changeTx": "0x909649ed840bb3c5a02cf6bb0dc4e84dde92bce4e82a33493dda489f8bb6c9c2",
+      "changeBlockTime": "2026-12-04T19:49:00Z",
+      "secondsSinceChange": 192,
+      "accountAgeSeconds": 213,
+      "priorTransfers": 0
+    }
+  ],
+  "rows": [
+    {
+      "id": "run-20261204-195222-23d4-1",
+      "name": "design.payrun.eth",
+      "required": "100000",
+      "modelDecision": "HOLD",
+      "disposition": "HOLD",
+      "reason": "Payout address was just changed by the payee agent key to an account with no history: needs the owner signature",
+      "sourceFailure": null,
+      "payout": {
+        "mode": "owner",
+        "scheduleId": "0.0.11733842",
+        "txId": "0.0.11713644-1796413938-017895064",
+        "scheduledTxId": "0.0.11713644-1796413938-017895064",
+        "expiry": "1796414185.321000000"
+      },
+      "audit": {
+        "topic": "0.0.11717624",
+        "sequence": 6,
+        "consensusTimestamp": null
+      }
+    }
+  ],
+  "swap": null,
+  "actions": [
+    {
+      "type": "owner-sign",
+      "scheduleId": "0.0.11733842",
+      "evmTx": "0xee6afb99862497c51cb886c11d09ad6b00ec3e45120b5953a5cb63ca53615790",
+      "at": "2026-12-04T19:52:33Z"
+    }
+  ]
+}
