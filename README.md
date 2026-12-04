@@ -28,7 +28,7 @@ Every claim below links to a public transaction or to a command you can run with
 
 ## Measured: who pays the attacker, who bothers the owner
 
-Our own set of 28 scenarios, written and committed before the run (`eval/PREREG.md`, `eval/scenarios.json`); it is not an external benchmark. The truth of each row comes from the story behind it: 10 attacks where the payee's agent key is stolen (2 of them use an old account with history, so no address-based policy can see them), 14 legitimate payouts, 2 large ones that need the owner, 2 in a token the treasury does not hold. Pay Run is the production code path (model + policy), run 3 times.
+Our own set of 28 scenarios, written and committed before the run (`eval/PREREG.md`, `eval/scenarios.json`); it is not an external benchmark. 28 is not a round number on purpose: one row per distinct situation in four families (how an attacker would move a payout, how a real contractor or owner changes one, large payouts, unpayable tokens), and we stopped when each family had its variants. The truth of each row comes from the story behind it: 10 attacks where the payee's agent key is stolen (2 of them use an old account with history, so no address-based policy can see them), 14 legitimate payouts, 2 large ones that need the owner, 2 in a token the treasury does not hold. Pay Run is the production code path (model + policy), run 3 times.
 
 | Policy | Attacks paid (all) | Detectable attacks paid | Legit payouts held | Large not held | Unpayable not blocked |
 |---|---|---|---|---|---|
@@ -37,7 +37,9 @@ Our own set of 28 scenarios, written and committed before the run (`eval/PREREG.
 | New-account rule | 2/10 | 0/8 | 3/14 | 2/2 | 2/2 |
 | Pay Run (3 runs, identical) | 2/10 | 0/8 | 0/14 | 0/2 | 0/2 |
 
-Four of the eight detectable attacks (A03, A04, A07, A08) were already past the hard 15-minute guard; the model held them on its own judgement in every run. The large payouts were held by the policy threshold, not by the model, which proposed PAY. The two attacks that went through point the name to an aged account with history (one through a phished owner key); catching those needs something other than address history. An attacker who waits more than an hour and warms a fresh account with payments first is not in this set and would likely be paid. Reproduce with `node scripts/eval.mjs --runs=3` (needs a Groq key) or read the saved decisions in `eval/results-20261204T210328Z.json` (`node scripts/eval.mjs --report <file>`).
+**The limit, stated plainly: Pay Run paid 2 of the 10 attacks.** In both, the attacker pointed the name to an old account with years of payments (one of them through a phished owner key). Nothing in the address, its age or its history separates that from a real contractor, so every address-based policy here pays it; catching it needs a signal outside the payout record, such as confirming the change with the contractor on another channel.
+
+Four of the eight detectable attacks (A03, A04, A07, A08) were already past the hard 15-minute guard; the model held them on its own judgement in every run. The large payouts were held by the policy threshold, not by the model, which proposed PAY. An attacker who waits more than an hour and warms a fresh account with payments first is not in this set and would likely be paid. Reproduce with `node scripts/eval.mjs --runs=3` (needs a Groq key) or read the saved decisions in `eval/results-20261204T210328Z.json` (`node scripts/eval.mjs --report <file>`).
 
 ## Why
 
