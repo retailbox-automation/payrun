@@ -118,7 +118,7 @@ Hedera testnet (SDK `@hiero-ledger/sdk` 2.91.0):
 - The portal faucet gives 10 HBAR per address per day.
 
 ERC-8004 on Sepolia:
-- Registering with a fully on-chain `data:` URI costs about 3,000 gas per stored byte pair: an 845-character registration file used about 3.0 million gas, so keep the file short or host it.
+- Registering with a fully on-chain `data:` URI is priced by its length: an 845-character registration file used 3,037,402 gas (about 3,600 gas per character), so keep the file short or host it.
 
 ## Before the start and what is new
 
