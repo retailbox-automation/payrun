@@ -6,6 +6,7 @@ import { hederaTestnetAsset, hederaTestnetCoinType } from '../spike/payment-reco
 import { permissioned, read, rpc, ur } from '../spike/ens-v2.mjs';
 import { assertSepolia } from '../spike/sepolia.mjs';
 import { ensip25Key, registry } from './add-agent-identity.mjs';
+import { SEPOLIA, decodeChains, decodeList, listKey, proofKey, readData, verifyProof } from './add-owned-accounts.mjs';
 
 const TOKEN = '0x0000000000000000000000000000000000001549';
 const setter = (name, method, value) => {
@@ -68,6 +69,25 @@ export async function verifyEns(config) {
       const file = JSON.parse(Buffer.from(String(uri).split(',')[1] ?? '', 'base64').toString() || '{}');
       add(`ERC-8004 agent #${id} → its registration file names ${t.name} and points back to the registry`,
         file.services?.some(x => x.name === 'ENS' && x.endpoint === t.name) && file.registrations?.some(r => String(r.agentId) === String(id)), file.name);
+    }
+    // ENSIP-28: the accounts the treasury operates, each with a consent it signed itself (the owner cannot sign for them).
+    const chains = decodeChains(await readData(t.name, 'accounts-chains', t.resolver));
+    add(`${t.name} lists owned accounts on chains ${chains.join(', ')} (ENSIP-28)`, chains.length > 0, chains.map(String));
+    const now = Math.floor(Date.now() / 1000);
+    for (const chainId of chains) {
+      for (const account of decodeList(await readData(t.name, listKey(chainId), t.resolver))) {
+        const value = await readData(t.name, proofKey(chainId, account), t.resolver);
+        const hasCode = chainId === BigInt(SEPOLIA) ? ((await rpc.getCode({ address: account })) ?? '0x').length > 2 : false;
+        const r = await verifyProof({ name: t.name, accountChainId: chainId, account, value, now, hasCode });
+        const until = r.expiresAt ? new Date(Number(r.expiresAt) * 1000).toISOString().slice(0, 10) : '-';
+        add(`${t.name} owned account ${account} on chain ${chainId} signed its own consent (EIP-712, valid to ${until})`, r.ok, r.reason ?? account);
+        const copied = await verifyProof({ name: config.payees[0].name, accountChainId: chainId, account, value, now, hasCode });
+        add(`  the same consent does not verify for another name (${config.payees[0].name})`, !copied.ok, copied.reason);
+        if (chainId === 296n && t.hederaAccount) {
+          const evm = (await (await fetch(`https://testnet.mirrornode.hedera.com/api/v1/accounts/${t.hederaAccount}`)).json()).evm_address;
+          add(`  the chain-296 account is the treasury's Hedera account ${t.hederaAccount}`, Boolean(evm) && isAddressEqual(evm, account), evm);
+        }
+      }
     }
     add(`${t.name} agent cannot change its own payout address (owner-only)`, (await simulateAs(t.agent, t.resolver, setter(t.name, 'setAddress', probe))) === 'EACUnauthorizedAccountRoles', t.agent);
   }
