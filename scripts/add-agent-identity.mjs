@@ -31,12 +31,10 @@ export function registrationFile(agentId) {
   const file = {
     type: 'https://eips.ethereum.org/EIPS/eip-8004#registration-v1',
     name: 'Pay Run treasury agent',
-    description: 'Pays contractors by their ENS names on Hedera testnet; holds a payout when the payee\'s address was just changed by its agent key; read-only MCP for status and reasons. Testnet only.',
-    image: 'https://payrun.retailbox-automation.com/logo-512.png',
+    description: 'Pays contractors by ENS name on Hedera testnet; holds a payout when the payee agent just changed the address.',
     services: [
       { name: 'web', endpoint: 'https://payrun.retailbox-automation.com/' },
       { name: 'MCP', endpoint: 'https://payrun.retailbox-automation.com/mcp', version: '2025-06-18' },
-      { name: 'A2A', endpoint: 'https://payrun.retailbox-automation.com/.well-known/agent.json' },
       { name: 'ENS', endpoint: NAME, version: 'v1' },
     ],
     x402Support: false, active: true,
