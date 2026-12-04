@@ -1,10 +1,13 @@
 // "Don't trust the page": re-read every claim from Sepolia and the Hedera mirror. No keys needed.
 //   node scripts/verify.mjs [--json]
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { verifyEns } from './verify-ens.mjs';
+import { verifyHedera } from './verify-hedera.mjs';
 
 const config = JSON.parse(readFileSync(new URL('../config/payees.json', import.meta.url)));
-const sections = [['ENS (Sepolia)', () => verifyEns(config)]];
+const sections = [['ENS (Sepolia)', () => verifyEns(config)],
+  ['Hedera testnet (mirror node)', () => verifyHedera(fileURLToPath(new URL('../web/data/runs', import.meta.url)))]];
 let failed = 0;
 const all = [];
 for (const [title, run] of sections) {
