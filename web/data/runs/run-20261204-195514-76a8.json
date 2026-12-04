@@ -1,0 +1,85 @@
+{
+  "schema": "payrun.run/1",
+  "runId": "run-20261204-195514-76a8",
+  "startedAt": "2026-12-04T19:55:14Z",
+  "finishedAt": "2026-12-04T19:55:47Z",
+  "ens": {
+    "chainId": 11155111,
+    "rpc": "https://ethereum-sepolia-rpc.publicnode.com",
+    "universalResolver": "0xeeeeeeee14d718c2b47d9923deab1335e144eeee",
+    "parent": "payrun.eth"
+  },
+  "hedera": {
+    "network": "testnet",
+    "mirror": "https://testnet.mirrornode.hedera.com/api/v1",
+    "token": "0.0.5449",
+    "tokenDecimals": 6,
+    "owner": "0.0.11713633",
+    "treasury": "0.0.11713644",
+    "topic": "0.0.11717624"
+  },
+  "limits": {
+    "fundingCap": "180000",
+    "approvalThreshold": "200000",
+    "freshSeconds": 900
+  },
+  "payees": [
+    {
+      "name": "dev.payrun.eth",
+      "resolver": "0xcd42c9FEb9415c42009bC96913B432d28f5E5ED9",
+      "owner": "0xa10162AaB281754bb7017248cb6209CF69e1FCA6",
+      "agent": "0xd4e9AC070Da40EA3DF44A58E3c8427a4b647C4f4",
+      "address": "0x66c9e539683c3673f14820d6e6b5054a89402072",
+      "accountId": "0.0.11713647",
+      "preference": "0x00010000020128140000000000000000000000000000000000001549",
+      "tokenMatches": true,
+      "changeAuthor": "owner",
+      "changeTx": "0x56e642d280d6a0228ed4c56ed4524f27071ae8fc74de359a6af793c91b2bf863",
+      "changeBlockTime": "2026-12-04T19:55:00Z",
+      "secondsSinceChange": 12,
+      "accountAgeSeconds": 112092,
+      "priorTransfers": 2
+    }
+  ],
+  "rows": [
+    {
+      "id": "run-20261204-195514-76a8-1",
+      "name": "dev.payrun.eth",
+      "required": "60000",
+      "modelDecision": "PAY",
+      "disposition": "PAY",
+      "reason": "Owner change, asset matches, account >1h old with prior transfers",
+      "sourceFailure": null,
+      "payout": {
+        "mode": "allowance",
+        "scheduleId": "0.0.11733908",
+        "txId": "0.0.11713644-1796414117-626447220",
+        "scheduledTxId": "0.0.11713644-1796414117-626447220",
+        "expiry": "1796414270.860000000"
+      },
+      "audit": {
+        "topic": "0.0.11717624",
+        "sequence": 8,
+        "consensusTimestamp": null
+      }
+    }
+  ],
+  "swap": {
+    "units": "60000",
+    "txId": "0.0.11713644-1796414111-604819334",
+    "maxInputTinybar": "2453989",
+    "fundingTx": "0.0.11713644-1796414116-046964757"
+  },
+  "actions": [
+    {
+      "type": "cancel",
+      "scheduleId": "0.0.11733908",
+      "txId": "0.0.11713644-1796414141-772861534",
+      "reason": "route-changed-in-window",
+      "audit": {
+        "topic": "0.0.11717624",
+        "sequence": 9
+      }
+    }
+  ]
+}
