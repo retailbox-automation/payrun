@@ -1,5 +1,5 @@
 // Entry point: one Node service that serves web/ and the read-only MCP endpoint /mcp.
-// Env: PORT (8080), PAYRUN_MCP_RPM (120), PAYRUN_PUBLIC_URL, PAYRUN_TRUST_PROXY (1), PAYRUN_CSP. No secrets are read.
+// Env: PORT (8080), HOST (0.0.0.0), PAYRUN_MCP_RPM (120), PAYRUN_PUBLIC_URL, PAYRUN_TRUST_PROXY (1), PAYRUN_CSP. No secrets are read.
 import { createServer } from 'node:http';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createToolRegistry } from './tools.mjs';
@@ -34,7 +34,8 @@ export function listen(server, { port, host = '0.0.0.0' }) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const server = buildServer();
-  const port = await listen(server, { port: (Number(process.env.PORT) || 8080) });
-  console.error(`payrun read-only server listening on 0.0.0.0:${port} (testnet only, no keys)`);
+  const host = process.env.HOST || '0.0.0.0';
+  const port = await listen(server, { port: Number(process.env.PORT) || 8080, host });
+  console.error(`payrun read-only server listening on ${host}:${port} (testnet only, no keys)`);
   for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => server.close(() => process.exit(0)));
 }
