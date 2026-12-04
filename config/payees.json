@@ -23,5 +23,12 @@
       "agent": "0xf83BC3595C5d75F22B11613490a43654Daa36f00",
       "firstBlock": "12271441"
     }
-  ]
+  ],
+  "treasury": {
+    "name": "treasury.payrun.eth",
+    "resolver": "0xF20fCa994EFEf411EE54bBDD9aBD46c83404A275",
+    "agent": "0x9bbEad658BeF183f4D92400f5FA1F8332cDb405F",
+    "firstBlock": "12271528",
+    "hederaAccount": "0.0.11713644"
+  }
 }

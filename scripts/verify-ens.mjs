@@ -50,5 +50,16 @@ export async function verifyEns(config) {
       add(`${other.name} agent cannot write ${p.name}'s payout address (E12)`, (await simulateAs(other.agent, p.resolver, setter(p.name, 'setAddress', probe))) === 'EACUnauthorizedAccountRoles', other.agent);
     }
   }
+  if (config.treasury) {
+    const t = config.treasury;
+    const context = await rpc.getEnsText({ name: t.name, key: 'agent-context', universalResolverAddress: ur.address });
+    add(`${t.name} publishes agent-context (ENSIP-26)`, typeof context === 'string' && context.startsWith('# Pay Run treasury agent'), context?.slice(0, 40));
+    const mcp = await rpc.getEnsText({ name: t.name, key: 'agent-endpoint[mcp]', universalResolverAddress: ur.address });
+    add(`${t.name} points agent-endpoint[mcp] to the read-only MCP server`, /^https:\/\/[\w.-]+\/mcp$/.test(mcp ?? ''), mcp);
+    const wire = toHex(packetToBytes(t.name));
+    const own = encodeFunctionData({ abi: permissioned.abi, functionName: 'setText', args: [wire, 'agent-context', 'x'] });
+    add(`${t.name} agent may edit its own agent-context`, (await simulateAs(t.agent, t.resolver, own)) === 'allowed', t.agent);
+    add(`${t.name} agent cannot change its own payout address (owner-only)`, (await simulateAs(t.agent, t.resolver, setter(t.name, 'setAddress', probe))) === 'EACUnauthorizedAccountRoles', t.agent);
+  }
   return checks;
 }
