@@ -1,0 +1,10 @@
+{
+  "schema": "payrun.payees/1",
+  "parent": "payrun.eth",
+  "owner": "0xa10162AaB281754bb7017248cb6209CF69e1FCA6",
+  "payees": [
+    {"name": "design.payrun.eth", "resolver": "0xeCA0A2a4120F149c6Cc9b770cc39f0E8169df7aa", "agent": "0x9502fe1EDD3E9E5047DB2e846189e2FcBe39E644", "firstBlock": "12264738"},
+    {"name": "dev.payrun.eth", "resolver": "0xcd42c9FEb9415c42009bC96913B432d28f5E5ED9", "agent": "0xd4e9AC070Da40EA3DF44A58E3c8427a4b647C4f4", "firstBlock": "12271432"},
+    {"name": "ops.payrun.eth", "resolver": "0x36a2Ce5eA5356308352DdF3ACA8108E3a0Fa0a24", "agent": "0xf83BC3595C5d75F22B11613490a43654Daa36f00", "firstBlock": "12271441"}
+  ]
+}
