@@ -1,0 +1,142 @@
+{
+  "schema": "payrun.run/1",
+  "runId": "run-20261204-230238-8950",
+  "startedAt": "2026-12-04T23:02:38Z",
+  "finishedAt": null,
+  "ens": {
+    "chainId": 11155111,
+    "rpc": "https://ethereum-sepolia-rpc.publicnode.com",
+    "universalResolver": "0xeeeeeeee14d718c2b47d9923deab1335e144eeee",
+    "parent": "payrun.eth"
+  },
+  "hedera": {
+    "network": "testnet",
+    "mirror": "https://testnet.mirrornode.hedera.com/api/v1",
+    "token": "0.0.5449",
+    "tokenDecimals": 6,
+    "owner": "0.0.11713633",
+    "treasury": "0.0.11713644",
+    "topic": "0.0.11717624"
+  },
+  "limits": {
+    "fundingCap": "190000",
+    "approvalThreshold": "200000",
+    "freshSeconds": 900
+  },
+  "payees": [
+    {
+      "name": "dev.payrun.eth",
+      "resolver": "0xcd42c9FEb9415c42009bC96913B432d28f5E5ED9",
+      "owner": "0xa10162AaB281754bb7017248cb6209CF69e1FCA6",
+      "agent": "0xd4e9AC070Da40EA3DF44A58E3c8427a4b647C4f4",
+      "address": "0x66c9e539683c3673f14820d6e6b5054a89402072",
+      "accountId": "0.0.11713647",
+      "preference": "0x00010000020128140000000000000000000000000000000000001549",
+      "tokenMatches": true,
+      "changeAuthor": "owner",
+      "changeTx": "0x28ede902f9937a67ca32eb9b7dcfd6fbeb417fdb38ec25deaaec8fdd6649fd96",
+      "changeBlockTime": "2026-12-04T23:01:36Z",
+      "secondsSinceChange": 36,
+      "accountAgeSeconds": 123336,
+      "priorTransfers": 7
+    },
+    {
+      "name": "design.payrun.eth",
+      "resolver": "0xeCA0A2a4120F149c6Cc9b770cc39f0E8169df7aa",
+      "owner": "0xa10162AaB281754bb7017248cb6209CF69e1FCA6",
+      "agent": "0x9502fe1EDD3E9E5047DB2e846189e2FcBe39E644",
+      "address": "0xe97df5f4d49d7ece84d50112c7b57205130d9462",
+      "accountId": "0.0.11736146",
+      "preference": "0x00010000020128140000000000000000000000000000000000001549",
+      "tokenMatches": true,
+      "changeAuthor": "agent",
+      "changeTx": "0xfb3b2145c1f3ba2259b7187fbd4e3b58f7f4ca974b461406d7ea77c50055a632",
+      "changeBlockTime": "2026-12-04T23:01:48Z",
+      "secondsSinceChange": 24,
+      "accountAgeSeconds": 57,
+      "priorTransfers": 0
+    },
+    {
+      "name": "ops.payrun.eth",
+      "resolver": "0x36a2Ce5eA5356308352DdF3ACA8108E3a0Fa0a24",
+      "owner": "0xa10162AaB281754bb7017248cb6209CF69e1FCA6",
+      "agent": "0xf83BC3595C5d75F22B11613490a43654Daa36f00",
+      "address": "0x5fde22f826a364f97e83ff85802e0ab6a6c66214",
+      "accountId": "0.0.11713649",
+      "preference": "0x00010000020128140000000000000000000000000000000000001549",
+      "tokenMatches": true,
+      "changeAuthor": "owner",
+      "changeTx": "0x55ffdf644159f1cbe9d3f3e25fc0e4b0214646aba89b15d3b7c0a3e763987e9a",
+      "changeBlockTime": "2026-12-04T19:42:36Z",
+      "secondsSinceChange": 11976,
+      "accountAgeSeconds": 123325,
+      "priorTransfers": 4
+    }
+  ],
+  "rows": [
+    {
+      "id": "run-20261204-230238-8950-1",
+      "name": "dev.payrun.eth",
+      "required": "60000",
+      "modelDecision": "PAY",
+      "disposition": "PAY",
+      "reason": "Asset matches, owner authorized change, account >1h old with prior transfers",
+      "sourceFailure": null,
+      "payout": {
+        "mode": "allowance",
+        "scheduleId": "0.0.11736157",
+        "txId": "0.0.11713644-1796425369-326907038",
+        "scheduledTxId": "0.0.11713644-1796425369-326907038",
+        "expiry": "1796425972.493000000"
+      },
+      "audit": {
+        "topic": "0.0.11717624",
+        "sequence": 25,
+        "consensusTimestamp": null
+      }
+    },
+    {
+      "id": "run-20261204-230238-8950-2",
+      "name": "design.payrun.eth",
+      "required": "50000",
+      "modelDecision": "HOLD",
+      "disposition": "HOLD",
+      "reason": "Payout address was just changed by the payee agent key to an account with no history: needs the owner signature",
+      "sourceFailure": null,
+      "payout": {
+        "mode": "owner",
+        "scheduleId": "0.0.11736159",
+        "txId": "0.0.11713644-1796425368-743053068",
+        "scheduledTxId": "0.0.11713644-1796425368-743053068",
+        "expiry": "1796426275.082000000"
+      },
+      "audit": {
+        "topic": "0.0.11717624",
+        "sequence": 26,
+        "consensusTimestamp": null
+      }
+    },
+    {
+      "id": "run-20261204-230238-8950-3",
+      "name": "ops.payrun.eth",
+      "required": "290000",
+      "modelDecision": "PAY",
+      "disposition": "BLOCK",
+      "reason": "Over the remaining mandate: the network would reject it, so it is never scheduled",
+      "sourceFailure": null,
+      "payout": null,
+      "audit": {
+        "topic": "0.0.11717624",
+        "sequence": 27,
+        "consensusTimestamp": null
+      }
+    }
+  ],
+  "swap": {
+    "units": "60000",
+    "txId": "0.0.11713644-1796425361-486500412",
+    "maxInputTinybar": "2460468",
+    "fundingTx": "0.0.11713644-1796425364-849697184"
+  },
+  "actions": []
+}
