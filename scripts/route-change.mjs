@@ -32,7 +32,7 @@ async function freshAccount() {
     assert.equal(String(client.ledgerId), 'testnet');
     const key = PrivateKey.generateECDSA(); // throwaway test recipient; its key is not kept
     const tx = await new AccountCreateTransaction().setECDSAKeyWithAlias(key.publicKey).setMaxAutomaticTokenAssociations(-1)
-      .setInitialBalance(new Hbar(0)).setMaxTransactionFee(Hbar.fromTinybars(100_000_000)).freezeWith(client).sign(key);
+      .setInitialBalance(new Hbar(0)).setMaxTransactionFee(Hbar.fromTinybars(300_000_000)).freezeWith(client).sign(key);
     const response = await tx.execute(client);
     const receipt = await response.getReceipt(client);
     assert.equal(receipt.status.toString(), 'SUCCESS');

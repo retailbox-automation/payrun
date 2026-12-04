@@ -10,7 +10,7 @@ const toEvm=id=>`0x${AccountId.fromString(id).toEvmAddress().replace(/^0x/,'')}`
 const path=[toEvm('0.0.15058'),toEvm(token)];
 const abi=parseAbi(['function getAmountsIn(uint256,address[]) view returns (uint256[])',
   'function swapETHForExactTokens(uint256,address[],address,uint256) payable returns (uint256[])']);
-const fee=Hbar.fromTinybars(100_000_000);
+const fee=Hbar.fromTinybars(200_000_000); // fee ceiling; testnet fees are priced in USD, so in HBAR they float
 const rpc=createPublicClient({chain:hederaTestnet,transport:http('https://testnet.hashio.io/api',{timeout:12000,retryCount:1})});
 const mirror='https://testnet.mirrornode.hedera.com/api/v1/';
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
