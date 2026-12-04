@@ -2,6 +2,7 @@
 //   node scripts/route-change.mjs <label> agent --new-account --write   → fresh Hedera account (0 transfers), agent writes it
 //   node scripts/route-change.mjs <label> owner --keep --write          → owner re-signs the current address (owner-signed, fresh event)
 //   node scripts/route-change.mjs <label> owner --to=0x… --write        → owner points the name back to a known account
+//   node scripts/route-change.mjs <label> agent|owner --pref=0.0.N --write → payee declares the token it wants (ENSIP-31 payment-preference)
 // Testnet only: Sepolia ENSv2 + Hedera testnet. Keys come from the environment, never from files.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -10,7 +11,7 @@ import { AccountCreateTransaction, Client, Hbar, PrivateKey } from '@hiero-ledge
 import { encodeFunctionData, isAddressEqual, toHex } from 'viem';
 import { packetToBytes } from 'viem/ens';
 import { privateKeyToAccount } from 'viem/accounts';
-import { hederaTestnetCoinType } from '../spike/payment-record.mjs';
+import { hederaTestnetAsset, hederaTestnetCoinType } from '../spike/payment-record.mjs';
 import { permissioned, rpc, send, ur } from '../spike/ens-v2.mjs';
 import { assertSepolia } from '../spike/sepolia.mjs';
 
@@ -23,9 +24,10 @@ export function routeRequest(label, author, mode) {
   assert.ok(payee, `unknown payee ${label}`);
   assert.ok(['agent', 'owner'].includes(author), 'author: agent | owner');
   const to = /^--to=(0x[0-9a-fA-F]{40})$/.exec(mode ?? '')?.[1]?.toLowerCase() ?? null;
-  assert.ok(['--new-account', '--keep'].includes(mode) || to, 'mode: --new-account | --keep | --to=0x…');
+  const pref = /^--pref=0\.0\.(\d{1,10})$/.exec(mode ?? '')?.[1] ?? null;
+  assert.ok(['--new-account', '--keep'].includes(mode) || to || pref, 'mode: --new-account | --keep | --to=0x… | --pref=0.0.N');
   assert.ok(!to || author === 'owner', 'only the owner points a name to a chosen account');
-  return { payee, author, to, fresh: mode === '--new-account', keyEnv: author === 'owner' ? 'SEPOLIA_OWNER_PRIVATE_KEY' : `SEPOLIA_AGENT_${label.toUpperCase()}_PRIVATE_KEY` };
+  return { payee, author, to, fresh: mode === '--new-account', prefToken: pref ? `0x${BigInt(pref).toString(16).padStart(40, '0')}` : null, keyEnv: author === 'owner' ? 'SEPOLIA_OWNER_PRIVATE_KEY' : `SEPOLIA_AGENT_${label.toUpperCase()}_PRIVATE_KEY` };
 }
 
 async function freshAccount() {
@@ -57,6 +59,13 @@ async function main() {
   const signer = privateKeyToAccount(process.env[req.keyEnv]);
   assert.ok(isAddressEqual(signer.address, author === 'owner' ? config.owner : req.payee.agent), 'key does not match the configured signer');
   const name = req.payee.name;
+  if (req.prefToken) {
+    const value = hederaTestnetAsset(req.prefToken);
+    const data = encodeFunctionData({ abi: permissioned.abi, functionName: 'setData', args: [toHex(packetToBytes(name)), 'payment-preference', value] });
+    const receipt = await send(signer, `${label}-${author}-setData`, { to: req.payee.resolver, data });
+    print({ step: 'preference-changed', name, author, signer: signer.address, preference: value, sepoliaTx: receipt.transactionHash, block: receipt.blockNumber });
+    return;
+  }
   const current = await rpc.getEnsAddress({ name, coinType: hederaTestnetCoinType, universalResolverAddress: ur.address });
   const target = req.fresh ? await freshAccount() : { evm: req.to ?? current.toLowerCase(), accountId: null };
   if (req.fresh) print({ step: 'hedera-account', ...target });

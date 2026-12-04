@@ -19,6 +19,9 @@ export function planRun(invoices,suggestions,{fundingCap,approvalThreshold,fresh
     const model = suggestions[i];
     const {id,required,tokenMatches,changeAuthor,secondsSinceChange,accountAgeSeconds,priorTransfers} = item;
     const output = (disposition,reason) => ({id,required,disposition,reason});
+    if (validAmount(required) && tokenMatches === false && ['owner','agent'].includes(changeAuthor)) {
+      return output('BLOCK','The payee asks to be paid in an asset this treasury does not hold (ENSIP-31 payment-preference)');
+    }
     if (!validAmount(required) || tokenMatches !== true || !['owner','agent'].includes(changeAuthor)
       || ![secondsSinceChange,accountAgeSeconds,priorTransfers].every(age)) {
       return output('BLOCK','No verified payout route, account history or supported asset');

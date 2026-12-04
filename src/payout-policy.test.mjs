@@ -38,3 +38,13 @@ test('крупная выплата требует владельца; моде�
 test('дубликат идентификатора не попадает в пакет',()=>{
   assert.throws(()=>policy.planRun([stable,stable],[suggest(),suggest()],limit),/Повтор/);
 });
+
+test('ENSIP-31: получатель просит актив, которого нет в казне, — BLOCK с причиной про актив, до модели и мандата',()=>{
+  const row={id:'a',required:5n,tokenMatches:false,changeAuthor:'owner',secondsSinceChange:9999,accountAgeSeconds:9999,priorTransfers:3};
+  const out=policy.planRun([row],[{disposition:'PAY',reason:'fine'}],{fundingCap:100n,approvalThreshold:50n,freshSeconds:900});
+  assert.equal(out.rows[0].disposition,'BLOCK');
+  assert.match(out.rows[0].reason,/ENSIP-31/);
+  assert.equal(out.reserved,0n);
+  const failed=policy.planRun([{id:'b',required:5n,tokenMatches:false}],[null],{fundingCap:100n,approvalThreshold:50n,freshSeconds:900});
+  assert.match(failed.rows[0].reason,/No verified payout route/);
+});
