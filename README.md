@@ -1,0 +1,124 @@
+# Pay Run
+
+A treasury agent that pays contractors by their ENS names, and waits when a payout address has just changed.
+
+- Live demo (no wallet, no login, reads Sepolia and Hedera testnet from your browser): https://payrun.retailbox-automation.com
+- Read-only MCP endpoint for other agents: https://payrun.retailbox-automation.com/mcp (agent card: `/.well-known/agent.json`)
+- The treasury agent's own ENS name: `treasury.payrun.eth` (Sepolia, ENSv2)
+- Built from scratch during ETHGlobal Agentic Markets, December 3 to 6, 2026. Testnet only, test tokens only.
+
+## Check it in 90 seconds
+
+Every claim below links to a public transaction or to a command you can run without keys.
+
+| Claim | Where to look | What you will see |
+|---|---|---|
+| Each contractor's agent may edit only two records of its own name: the payout address and the ENSIP-31 `payment-preference` | `node scripts/verify.mjs` (no keys); grants for `dev.payrun.eth`: [setData](https://sepolia.etherscan.io/tx/0xa86b562630d8501e227e0fec1a114304ac51506c4eff12a97291bd1bbff9f2af), [setAddress](https://sepolia.etherscan.io/tx/0xf37a3a8411c8ac6d59064d5f049936960849e7742ae8cd0ed8256da8edb3d8a5) | PASS lines: the agent can write its payout address, cannot write `text email` of its own name, and cannot write any other payee's name (`EACUnauthorizedAccountRoles`) |
+| A payout address changed by the payee's agent key to a brand-new account is held for the owner | [ENS change by the agent key](https://sepolia.etherscan.io/tx/0x909649ed840bb3c5a02cf6bb0dc4e84dde92bce4e82a33493dda489f8bb6c9c2) → [schedule 0.0.11733790](https://hashscan.io/testnet/schedule/0.0.11733790) | `From` is the agent key; the scheduled transfer comes from the owner's account and expired with `INVALID_SIGNATURE`: the contractor received nothing |
+| When the owner approves, the held payout runs | owner's [HIP-755 signSchedule call](https://testnet.mirrornode.hedera.com/api/v1/contracts/results/0xee6afb99862497c51cb886c11d09ad6b00ec3e45120b5953a5cb63ca53615790) → [schedule 0.0.11733842](https://hashscan.io/testnet/schedule/0.0.11733842) | an ordinary EVM transaction to the schedule address; at expiry the transfer ran with `SUCCESS` |
+| A fresh change signed by the owner key is paid, not held | [ENS change by the owner key](https://sepolia.etherscan.io/tx/0x116476de1020a67ff0b1ff611a25c2ddc5579507622d7b97406da7c7b6dd216a) → [schedule 0.0.11734079](https://hashscan.io/testnet/schedule/0.0.11734079) | address changed seconds before the run, yet the model chose PAY because the owner signed it; paid after the cancel window |
+| The spending limit is enforced by Hedera, not by the prompt | [owner → treasury allowance](https://testnet.mirrornode.hedera.com/api/v1/accounts/0.0.11713633/allowances/tokens) | a live HIP-336 token allowance; payouts are approved transfers against it, and invoices above what is left are blocked before scheduling |
+| The swap buys only the share that was cleared to pay | [SaucerSwap swap](https://testnet.mirrornode.hedera.com/api/v1/transactions/0.0.11713644-1796413760-391558303) in run `run-20261204-194917-db6b` | exactly 120,000 units of test USDC for one PAY row; the held and blocked rows were not swapped |
+| If a route changes while a payment waits, the agent deletes the payment | [schedule 0.0.11733908](https://hashscan.io/testnet/schedule/0.0.11733908), HCS message #9 | `deleted: true`, never executed; the audit log says why |
+| A payee can ask to be paid in a token the treasury does not hold, and the agent blocks it | [ENSIP-31 change by the ops agent](https://sepolia.etherscan.io/tx/0xcb34f64a839aa7812af1c7bbe800d398edc69d9a204a99eccc99883a597d60f5), HCS message #14 | `payment-preference` pointed to Circle USDC `0.0.429274`; the row was blocked with that reason |
+| The treasury agent publishes what it does and how to reach it (ENSIP-26) | [`treasury.payrun.eth` records](https://sepolia.app.ens.domains/treasury.payrun.eth?tab=records), [agent-context write](https://sepolia.etherscan.io/tx/0xc8408431d55bd46ea69aa94dad141721ee4f8dbc0b1bc3a970c91f7e0b8e1e63) | `agent-context` and `agent-endpoint[mcp]`, written by the treasury agent's own key |
+| Every decision is on a public audit log | [HCS topic 0.0.11717624](https://hashscan.io/testnet/topic/0.0.11717624) | one JSON message per decision: invoice, outcome, reason, ENS change hash, schedule id, swap tx |
+
+`node scripts/verify.mjs` re-reads all of this from Sepolia and the Hedera mirror node and prints one PASS/FAIL line per claim.
+
+## Why
+
+Every two weeks we pay three or four contractors. In October we received the same email twice: "Change of payment details". Both were genuine, but each time someone had to decide alone whether to pay the new account or stop and check. Business email compromise cost US businesses $3,046,598,558 in 2025 (FBI IC3 2025 Internet Crime Report). The risky moment is a new payout address that nobody has checked.
+
+## How it works
+
+```mermaid
+flowchart LR
+  I[invoices.json] --> T[Treasury agent]
+  T -->|resolve name, payout address, ENSIP-31 preference| ENS[(ENSv2 on Sepolia)]
+  T -->|who signed the last AddressUpdated, when| ENS
+  T -->|account age, earlier incoming transfers| MN[(Hedera mirror node)]
+  T -->|features only| LLM[Model: gpt-oss-120b on Groq]
+  LLM -->|PAY / HOLD / BLOCK + reason| P[Policy]
+  P -->|PAY sum only| SW[SaucerSwap exact-output swap]
+  P -->|PAY: approved transfer, runs after cancel window| S[Hedera scheduled transactions]
+  P -->|HOLD: transfer from owner account, needs owner signature| S
+  P --> HCS[(HCS audit topic)]
+  W[Window watcher] -->|route changed while waiting| S
+```
+
+1. Payees are ENS subnames. `design.payrun.eth`, `dev.payrun.eth`, `ops.payrun.eth` each have their own PermissionedResolver (ENSv2 g3, VerifiableFactory proxy). The owner grants each payee's agent key setter roles for exactly two records with Enhanced Access Control: `setAddress` for coinType 2147483944 (ENSIP-11, Hedera testnet) and `setData("payment-preference")` (ENSIP-31, ERC-7930 encoding: `0x0001000002012814` + 20-byte token address on `eip155:296`). Onboarding a payee is one script: `scripts/add-payee.mjs`.
+2. Evidence per invoice. The agent resolves the name through the Universal Resolver, finds the last `AddressUpdated` event on that resolver, reads `tx.from` and the block time, and classifies the signer as owner, agent or unknown. On the Hedera mirror node it reads the receiving account's age and its earlier successful incoming transfers. Reads happen two blocks below the Sepolia head because the public RPC is load-balanced.
+3. Decision. The model (`openai/gpt-oss-120b` on Groq's free tier) sees only the features: amount, token match, signer, seconds since the change, account age, earlier transfers. It returns `{disposition, reason}`; anything outside that schema becomes BLOCK. The policy then applies limits the model cannot override: no verified route or unknown asset → BLOCK; over the remaining allowance → BLOCK; an agent-signed change younger than 15 minutes to a new account or one with no earlier incoming transfers → HOLD; amount at or above the approval threshold → HOLD.
+4. Execution on Hedera. The treasury swaps HBAR for exactly the PAY total on SaucerSwap V1 (`swapETHForExactTokens`), then schedules each payout with `waitForExpiry`. PAY is an approved transfer against the owner's allowance, so Hedera rejects anything above the mandate. HOLD is a plain transfer from the owner's account, so it needs the owner's signature; the owner can sign from any EVM wallet through HIP-755 `signSchedule()` on the schedule's address (`scripts/owner.mjs sign`). Unsigned, it expires with `INVALID_SIGNATURE`.
+5. Cancel window. While PAY schedules wait, a watcher re-reads each payee's route. If it changes, the treasury deletes the schedule (`ScheduleDelete`, the treasury key is the admin key) and logs the reason.
+6. Audit and record. Each decision goes to HCS topic `0.0.11717624`. Each run writes a public record (`web/data/runs/*.json`, schema in `docs/RUN-RECORD.md`) that the demo page and MCP server use as an index; every status they show is read live.
+
+### What Enhanced Access Control guarantees here, and what it does not
+EAC guarantees that a payee's agent key can change only its payout address and payment preference, only on its own name, and that the owner can revoke that right. It does not limit spending: money limits come from the Hedera allowance and the owner-signed schedules above.
+
+## Verify it yourself
+
+```bash
+npm ci --ignore-scripts
+node scripts/verify.mjs          # ENS roles, isolation, every recorded run against the mirror node; no keys
+npm test                         # unit tests (node --test)
+npm start                        # the demo page and /mcp on http://localhost:8080, read-only
+```
+
+## For AI agents
+
+Find the treasury by name: `treasury.payrun.eth` → `agent-context` (what it does) and `agent-endpoint[mcp]`. The MCP server is stateless JSON-RPC over HTTP POST and read-only. Tools: `list_runs`, `get_run` (live schedule status), `explain_decision`, `get_payee` (live ENS and Hedera facts), `get_mandate` (live allowance). There is no tool that pays, signs, schedules or cancels.
+
+```bash
+curl -s https://payrun.retailbox-automation.com/mcp -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_payee","arguments":{"name":"design.payrun.eth"}}}'
+```
+
+## Running a pay run (testnet keys needed)
+
+```bash
+# env: GROQ_API_KEY_PERSONAL, HEDERA_TESTNET_AGENT_TREASURY_ECDSA_PRIVATE_KEY
+node src/payrun.mjs config/invoices.demo.json                          # read-only: evidence, decision, plan
+node src/payrun.mjs config/invoices.demo.json --execute-hedera-testnet # swap, schedules, HCS, cancel-window watch, run record
+node scripts/owner.mjs sign <scheduleId> --write                       # owner approves a held payout (HIP-755)
+node scripts/route-change.mjs design agent --new-account --write       # the payee agent changes its route
+```
+
+## Platform findings
+
+ENSv2 on Sepolia (v1.0.1, g3):
+- The `contracts/deployments/sepolia` folder on `main` of `ensdomains/contracts-v2` lists older addresses than the `v1.0.1` tag; we used the tag.
+- EAC roles are per resolver, so isolating agents from each other means one PermissionedResolver per payee.
+- A direct `data(bytes32,string)` call on a PermissionedResolver proxy reverted for us; the same read through the Universal Resolver `resolve()` works.
+- A Sepolia transaction sent with a legacy gas price stalled below the rising base fee; replacing it with an EIP-1559 transaction at the same nonce cleared it.
+
+Hedera testnet (SDK `@hiero-ledger/sdk` 2.91.0):
+- A schedule's `executed_timestamp` is the attempt time, not success. The result is on the scheduled transaction (`/transactions?timestamp=<executed_timestamp>`, row with `scheduled: true`).
+- `setExpirationTime` needs `Timestamp.fromDate(...)`; `addHbarTransfer` numbers are HBAR, so use `Hbar.fromTinybars` for tinybars.
+- HIP-755 `signSchedule()` from an EVM key works for an ECDSA-aliased owner, so a held payout can be approved from any EVM wallet.
+- SaucerSwap V1 accepted the recipient's EVM alias where the long-zero address failed with `Safe token transfer failed!`.
+- Fees are priced in USD, so in HBAR they move with the rate: creating an account cost more than 1 HBAR on December 4, and a 1 HBAR fee ceiling returned `INSUFFICIENT_TX_FEE`.
+- The portal faucet gives 10 HBAR per address per day.
+
+## Before the start and what is new
+
+Planning documents (vision, design, spike checklist) were written before the hackathon started; no code, designs or assets existed before December 3, 2026 17:00 UTC. The first commit adds only the MIT license. Everything in this repository was written during the event. We did not reuse code from our earlier projects; we used their lessons about Hedera only as notes.
+
+Libraries and references: `viem` 2.58.8 (MIT), `@hiero-ledger/sdk` 2.91.0 (Apache-2.0), ABI fragments of `ensdomains/contracts-v2` tag `v1.0.1` (MIT), the SaucerSwap V1 router interface, Groq's OpenAI-compatible API.
+
+## How AI was used
+
+Mikhail, the author, chose the concept, the two prizes and the demo scenario, and set the boundaries: testnet only, no real money, and the model never moves money on its own because the limits live in the network. The code was written with Claude Code: an orchestrating session planned and accepted the work, and a build session wrote the code and tests in small commits, ran each testnet spike, checked the result on chain before building on it, and drafted this README. Two parts were delegated to Claude sub-agents on their own branches and merged after review: the demo page (`web/`, branch `web/demo-page`) and the read-only MCP server (`server/`, branch `mcp/read-only-server`). Planning documents and the sub-agent briefs are in `docs/planning/` and `docs/ai/`. At runtime the treasury agent's decisions come from `openai/gpt-oss-120b` on Groq. The prompt is in `src/treasury-model.mjs`.
+
+## Limits and things not solved
+
+- Testnet only. "Test USDC" is the SaucerSwap testnet token `0.0.5449`, not money.
+- A held payout is paid from the owner's own balance once signed; the swap covers only PAY rows.
+- The swap and the schedules are separate transactions. If scheduling fails after the swap, the swapped test tokens stay with the owner and are used by the next run.
+- Reads two blocks below the Sepolia head mean an ENS change becomes visible to the agent about 25 seconds later.
+- The free Groq tier allows about 1,000 requests a day; the model is one input, and the policy and the network make the final call.
+
+## License
+
+MIT
