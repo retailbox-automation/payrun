@@ -109,7 +109,7 @@ export async function makeHederaActions({testnetConfirmed,treasurySecret,topic,r
     },
     cancel:async scheduleId=>{
       if (!/^0\.0\.\d+$/.test(scheduleId)) throw new Error('Неверный ID расписания');
-      const {txId}=await send(new ScheduleDeleteTransaction().setScheduleId(scheduleId).setMaxTransactionFee(fee).freezeWith(client).sign(key),'cancel');
+      const {txId}=await send(await new ScheduleDeleteTransaction().setScheduleId(scheduleId).setMaxTransactionFee(fee).freezeWith(client).sign(key),'cancel');
       return {txId,scheduleId};
     },
     audit:async record=>{

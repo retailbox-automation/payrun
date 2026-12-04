@@ -1,0 +1,83 @@
+{
+  "schema": "payrun.run/1",
+  "runId": "run-20261204-195332-ee97",
+  "startedAt": "2026-12-04T19:53:32Z",
+  "finishedAt": "2026-12-04T19:54:05Z",
+  "ens": {
+    "chainId": 11155111,
+    "rpc": "https://ethereum-sepolia-rpc.publicnode.com",
+    "universalResolver": "0xeeeeeeee14d718c2b47d9923deab1335e144eeee",
+    "parent": "payrun.eth"
+  },
+  "hedera": {
+    "network": "testnet",
+    "mirror": "https://testnet.mirrornode.hedera.com/api/v1",
+    "token": "0.0.5449",
+    "tokenDecimals": 6,
+    "owner": "0.0.11713633",
+    "treasury": "0.0.11713644",
+    "topic": "0.0.11717624"
+  },
+  "limits": {
+    "fundingCap": "180000",
+    "approvalThreshold": "200000",
+    "freshSeconds": 900
+  },
+  "payees": [
+    {
+      "name": "dev.payrun.eth",
+      "resolver": "0xcd42c9FEb9415c42009bC96913B432d28f5E5ED9",
+      "owner": "0xa10162AaB281754bb7017248cb6209CF69e1FCA6",
+      "agent": "0xd4e9AC070Da40EA3DF44A58E3c8427a4b647C4f4",
+      "address": "0x66c9e539683c3673f14820d6e6b5054a89402072",
+      "accountId": "0.0.11713647",
+      "preference": "0x00010000020128140000000000000000000000000000000000001549",
+      "tokenMatches": true,
+      "changeAuthor": "owner",
+      "changeTx": "0x721f5696e37128196b3a99febf423a7989c1371618e071cbbee59e7bd208d4da",
+      "changeBlockTime": "2026-12-04T19:40:48Z",
+      "secondsSinceChange": 744,
+      "accountAgeSeconds": 111990,
+      "priorTransfers": 2
+    }
+  ],
+  "rows": [
+    {
+      "id": "run-20261204-195332-ee97-1",
+      "name": "dev.payrun.eth",
+      "required": "60000",
+      "modelDecision": "PAY",
+      "disposition": "PAY",
+      "reason": "Owner change, asset matches, account >1h old with prior transfers",
+      "sourceFailure": null,
+      "payout": {
+        "mode": "allowance",
+        "scheduleId": "0.0.11733881",
+        "txId": "0.0.11713644-1796414014-224553583",
+        "scheduledTxId": "0.0.11713644-1796414014-224553583",
+        "expiry": "1796414171.710000000"
+      },
+      "audit": {
+        "topic": "0.0.11717624",
+        "sequence": 7,
+        "consensusTimestamp": null
+      }
+    }
+  ],
+  "swap": {
+    "units": "60000",
+    "txId": "0.0.11713644-1796414010-489857833",
+    "maxInputTinybar": "2453759",
+    "fundingTx": "0.0.11713644-1796414012-157569306"
+  },
+  "actions": [
+    {
+      "type": "cancel",
+      "scheduleId": "0.0.11733881",
+      "txId": "0.0.11713644-1796414066-818565091",
+      "reason": "route-changed-in-window",
+      "at": "2026-12-04T19:54:31Z",
+      "by": "operator CLI (scripts/cancel.mjs): the window watcher crashed on an un-awaited SDK sign() in this run; fixed and re-run in the next run"
+    }
+  ]
+}

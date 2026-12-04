@@ -33,3 +33,12 @@ test('мандат — остаток allowance владельца казнач�
   assert.equal(h.mandateFrom([]),0n);
   assert.throws(()=>h.mandateFrom([a,a]),/Неоднозначный/);
 });
+test('гард: подпись SDK асинхронна — каждый .sign(key) дожидается await, иначе execute получает промис',async()=>{
+  const {readFileSync}=await import('node:fs');
+  for (const file of ['./hedera-actions.mjs','../scripts/route-change.mjs']) {
+    const src=readFileSync(new URL(file,import.meta.url),'utf8');
+    const calls=[...src.matchAll(/new (Schedule\w+|AccountCreate)Transaction\(\)[^;]*?\.sign\(/g)];
+    assert.ok(calls.length>0, `в ${file} нет подписей — гард не видит код`);
+    for (const m of calls) assert.match(src.slice(Math.max(0,m.index-6),m.index),/await\s*$/,`${file}: .sign() без await`);
+  }
+});
