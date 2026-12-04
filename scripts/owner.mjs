@@ -36,7 +36,7 @@ async function main() {
     try {
       assert.equal(String(client.ledgerId), 'testnet');
       const response = await new AccountAllowanceApproveTransaction().approveTokenAllowance(TOKEN, OWNER, TREASURY, Number(units))
-        .setMaxTransactionFee(Hbar.fromTinybars(100_000_000)).execute(client);
+        .setMaxTransactionFee(Hbar.fromTinybars(300_000_000)).execute(client);
       const receipt = await response.getReceipt(client);
       assert.equal(receipt.status.toString(), 'SUCCESS');
       print({ step: 'mandate', owner: OWNER, spender: TREASURY, token: TOKEN, units, txId: response.transactionId.toString() });
