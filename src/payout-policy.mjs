@@ -21,19 +21,19 @@ export function planRun(invoices,suggestions,{fundingCap,approvalThreshold,fresh
     const output = (disposition,reason) => ({id,required,disposition,reason});
     if (!validAmount(required) || tokenMatches !== true || !['owner','agent'].includes(changeAuthor)
       || ![secondsSinceChange,accountAgeSeconds,priorTransfers].every(age)) {
-      return output('BLOCK','Нет подтверждённых реквизитов, истории или поддерживаемого актива');
+      return output('BLOCK','No verified payout route, account history or supported asset');
     }
     if (!dispositions.has(model?.disposition) || typeof model?.reason !== 'string' || !model.reason.trim() || model.reason.length > 500) {
-      return output('BLOCK','Модель не вернула допустимое решение');
+      return output('BLOCK','The model did not return a valid decision');
     }
-    if (required + reserved > fundingCap) return output('BLOCK','Счёт превышает остаток общего мандата');
+    if (required + reserved > fundingCap) return output('BLOCK','Over the remaining mandate: the network would reject it, so it is never scheduled');
     if (model.disposition === 'BLOCK') return output('BLOCK',model.reason);
     reserved += required;
     const newRecipient = accountAgeSeconds < freshSeconds || priorTransfers === 0;
     if (changeAuthor === 'agent' && secondsSinceChange < freshSeconds && newRecipient) {
-      return output('HOLD','Свежая правка агентом и у получателя нет достаточной истории: нужна подпись владельца');
+      return output('HOLD','Payout address was just changed by the payee agent key to an account with no history: needs the owner signature');
     }
-    if (required >= approvalThreshold) return output('HOLD','Сумма требует подписи владельца');
+    if (required >= approvalThreshold) return output('HOLD','Amount is at or above the owner-approval threshold: needs the owner signature');
     if (model.disposition === 'PAY') swapUnits += required;
     return output(model.disposition,model.reason);
   });
