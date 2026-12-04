@@ -21,7 +21,7 @@ export function accountFacts({ account, transactions, tokenId, beforeTimestamp =
 
 /** One line for a payee card / HELD explanation. `refMs` = the moment the age is measured at. */
 export function describeAccount(facts, refMs, { tokenLabel = 'test USDC', fmtDuration }) {
-  const age = facts.createdMs == null ? 'account age not recorded' : `account ${fmtDuration((refMs - facts.createdMs) / 1000)} old`;
+  const age = facts.createdMs == null || refMs == null || !Number.isFinite(refMs - facts.createdMs) ? 'account age not recorded' : `account ${fmtDuration((refMs - facts.createdMs) / 1000)} old`;
   const n = facts.incomingTokenTransfers;
   const lower = facts.complete ? '' : 'at least ';
   return `${age}, ${lower}${n} earlier incoming ${tokenLabel} ${n === 1 ? 'transfer' : 'transfers'}`;

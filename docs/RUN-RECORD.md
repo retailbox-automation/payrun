@@ -1,7 +1,7 @@
 # Run record — `payrun.run/1`
 
 Every live run of the treasury agent writes one public JSON file to `web/data/runs/<runId>.json`
-and appends its id to `web/data/runs/index.json`. The demo page and the read-only MCP server use these
+and puts its id first in `web/data/runs/index.json` (newest first). The demo page and the read-only MCP server use these
 files only as an index: every status they show is re-read live from Sepolia and the Hedera mirror node.
 A run record never contains keys, seeds, API tokens or personal data — only public testnet identifiers.
 

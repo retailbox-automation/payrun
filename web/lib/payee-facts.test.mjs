@@ -38,3 +38,7 @@ test('missing created_timestamp is not invented', () => {
   const f = accountFacts({ account: { account: '0.0.1' }, transactions: [], tokenId: 't' });
   assert.match(describeAccount(f, 1, { fmtDuration: formatDuration }), /^account age not recorded/);
 });
+test('no decision time → "account age not recorded", never a broken phrase', () => {
+  assert.equal(describeAccount({ createdMs: 1000, incomingTokenTransfers: 0, complete: true }, null, { fmtDuration: () => 'not recorded' }),
+    'account age not recorded, 0 earlier incoming test USDC transfers');
+});

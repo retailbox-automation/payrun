@@ -87,8 +87,8 @@ async function boot() {
   const runs = S.index.runs ?? [];
   if (!runs.length) { $('queue-body').replaceChildren(h('p', { class: 'muted' }, 'No runs recorded yet.')); return; }
   const wanted = new URLSearchParams(location.search).get('run');
-  const newest = runs.at(-1); // index.json is append-only: newest run last
-  const options = [...runs].reverse();
+  const newest = runs[0]; // index.json lists runs newest first (the CLI prepends each new run)
+  const options = [...runs];
   $('run-select').replaceChildren(...options.map((id) => h('option', { value: id }, id === newest ? `${id} (newest)` : id)));
   const first = runs.includes(wanted) ? wanted : newest;
   $('run-select').value = first;
