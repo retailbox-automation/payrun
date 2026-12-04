@@ -21,6 +21,16 @@ const root = new URL('../', import.meta.url);
 const readJson = rel => JSON.parse(readFileSync(new URL(rel, root)));
 const print = x => console.log(JSON.stringify(x, (_, v) => typeof v === 'bigint' ? String(v) : v));
 const nowIso = () => new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+// Public testnet RPCs fail transiently (load-balanced backends, rate limits); retry reads, never writes.
+export async function retryRead(fn, { tries = 3, delayMs = 2000, sleep = ms => new Promise(r => setTimeout(r, ms)) } = {}) {
+  for (let i = 1; ; i++) {
+    try { return await fn(); } catch (error) {
+      const transient = /RPC|HTTP|timeout|fetch failed|ECONN|socket|Invalid parameters|header not found|устаревший/i.test(String(error?.name) + ' ' + String(error?.message));
+      if (!transient || i >= tries) throw error;
+      await sleep(delayMs * i);
+    }
+  }
+}
 
 export function loadInvoices(list, config, runId) {
   if (!Array.isArray(list) || !list.length || list.length > 10) throw new RangeError('1–10 invoices per run');
@@ -46,11 +56,11 @@ async function main() {
   const limits = { fundingCap, approvalThreshold: BigInt(config.approvalThreshold ?? 200000), freshSeconds: config.freshSeconds ?? 900 };
   const payee = name => config.payees.find(p => p.name === name);
   const observed = new Map();
-  const ens = async name => observeName({ name, resolver: payee(name).resolver, owner: config.owner, agent: payee(name).agent,
-    firstBlock: BigInt(payee(name).firstBlock) }, TOKEN_EVM);
+  const ens = name => retryRead(() => observeName({ name, resolver: payee(name).resolver, owner: config.owner, agent: payee(name).agent,
+    firstBlock: BigInt(payee(name).firstBlock) }, TOKEN_EVM));
   const plan = await prepareRun(invoices, limits, {
     ens: async invoice => { const o = await ens(invoice.name); observed.set(invoice.name, o); return o; },
-    account: observeAccount,
+    account: address => retryRead(() => observeAccount(address)),
     model: features => suggestPayout(features, process.env.GROQ_API_KEY_PERSONAL),
   });
   print({ step: 'plan', runId, limits, plan });
@@ -61,7 +71,7 @@ async function main() {
     adapters = await makeHederaActions({ testnetConfirmed: true, treasurySecret: process.env.HEDERA_TESTNET_AGENT_TREASURY_ECDSA_PRIVATE_KEY,
       topic: HEDERA.topic, onTx: print, windowSeconds, holdWindowSeconds, revalidate: async row => {
         const latest = await ens(row.name);
-        const destination = await observeAccount(latest.address);
+        const destination = await retryRead(() => observeAccount(latest.address));
         return latest.tokenMatches && latest.hash === row.evidence.ensHash && destination.accountId === row.evidence.accountId;
       } });
     executed = await executePlan(plan, adapters);
