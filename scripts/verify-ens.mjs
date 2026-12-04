@@ -1,0 +1,54 @@
+// Verify the ENS side from Sepolia alone (no keys): each payee's resolver, records, delegated roles,
+// and that no agent can write anything else — not another record of its own name, not another payee's name.
+import { decodeFunctionResult, encodeFunctionData, isAddressEqual, toHex } from 'viem';
+import { namehash, packetToBytes } from 'viem/ens';
+import { hederaTestnetAsset, hederaTestnetCoinType } from '../spike/payment-record.mjs';
+import { permissioned, read, rpc, ur } from '../spike/ens-v2.mjs';
+import { assertSepolia } from '../spike/sepolia.mjs';
+
+const TOKEN = '0x0000000000000000000000000000000000001549';
+const setter = (name, method, value) => {
+  const wire = toHex(packetToBytes(name));
+  if (method === 'setAddress') return encodeFunctionData({ abi: permissioned.abi, functionName: method, args: [wire, hederaTestnetCoinType, value] });
+  if (method === 'setData') return encodeFunctionData({ abi: permissioned.abi, functionName: method, args: [wire, 'payment-preference', value] });
+  return encodeFunctionData({ abi: permissioned.abi, functionName: 'setText', args: [wire, 'email', value] });
+};
+
+export async function simulateAs(account, resolver, data) {
+  try {
+    await rpc.call({ account, to: resolver, data });
+    return 'allowed';
+  } catch (error) {
+    const raw = error.cause?.data ?? error.data ?? error.cause?.cause?.data;
+    const text = String(error.shortMessage ?? error.message ?? '') + ' ' + String(raw ?? '');
+    return /0x4b27a133|EACUnauthorizedAccountRoles/.test(text) ? 'EACUnauthorizedAccountRoles' : `reverted:${text.slice(0, 80)}`;
+  }
+}
+
+export async function verifyEns(config) {
+  assertSepolia(await rpc.getChainId());
+  const checks = [];
+  const add = (claim, ok, detail) => checks.push({ claim, ok: Boolean(ok), detail });
+  const probe = '0x0000000000000000000000000000000000000001';
+  for (const p of config.payees) {
+    const resolver = await rpc.getEnsResolver({ name: p.name, universalResolverAddress: ur.address });
+    add(`${p.name} resolves through its own resolver`, resolver && isAddressEqual(resolver, p.resolver), resolver);
+    const address = await rpc.getEnsAddress({ name: p.name, coinType: hederaTestnetCoinType, universalResolverAddress: ur.address });
+    add(`${p.name} has a Hedera testnet payout address (coinType 2147483944)`, /^0x[0-9a-f]{40}$/i.test(address ?? ''), address);
+    // The resolver answers through the Universal Resolver (a direct data() call reverts on this deployment).
+    const [raw, resolvedBy] = await read(ur, 'resolve', [toHex(packetToBytes(p.name)),
+      encodeFunctionData({ abi: permissioned.abi, functionName: 'data', args: [namehash(p.name), 'payment-preference'] })]);
+    const pref = isAddressEqual(resolvedBy, p.resolver) ? decodeFunctionResult({ abi: permissioned.abi, functionName: 'data', data: raw }) : null;
+    add(`${p.name} payment-preference = test USDC 0.0.5449 on eip155:296 (ENSIP-31, ERC-7930)`, pref === hederaTestnetAsset(TOKEN), pref);
+    for (const method of ['setAddress', 'setData']) {
+      const [, resource, role] = await read({ ...permissioned, address: p.resolver }, 'decodeSetter', [setter(p.name, method, method === 'setData' ? pref : address)]);
+      add(`${p.name} agent holds the ${method} role on its own record`, await read({ ...permissioned, address: p.resolver }, 'hasRoles', [resource, role, p.agent]), p.agent);
+    }
+    add(`${p.name} agent can write its own payout address (simulation)`, (await simulateAs(p.agent, p.resolver, setter(p.name, 'setAddress', probe))) === 'allowed', p.agent);
+    add(`${p.name} agent cannot write any other record of its name, e.g. text "email"`, (await simulateAs(p.agent, p.resolver, setter(p.name, 'setText', 'x@example.com'))) === 'EACUnauthorizedAccountRoles', p.agent);
+    for (const other of config.payees.filter(o => o.name !== p.name)) {
+      add(`${other.name} agent cannot write ${p.name}'s payout address (E12)`, (await simulateAs(other.agent, p.resolver, setter(p.name, 'setAddress', probe))) === 'EACUnauthorizedAccountRoles', other.agent);
+    }
+  }
+  return checks;
+}
