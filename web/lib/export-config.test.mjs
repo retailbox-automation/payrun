@@ -2,13 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { decodeFunctionData, namehash, parseAbi } from 'viem';
-import { buildConfig, buildPayee } from '../../scripts/export-web-config.mjs';
+import { buildConfig, buildPayee, inputFromRegistry } from '../../scripts/export-web-config.mjs';
 
 const rel = (p) => new URL(p, import.meta.url);
-const input = JSON.parse(readFileSync(rel('../data/payees.input.json'), 'utf8'));
+const input = inputFromRegistry(JSON.parse(readFileSync(rel('../../config/payees.json'), 'utf8')));
 const committed = JSON.parse(readFileSync(rel('../data/payees.json'), 'utf8'));
 
-test('web/data/payees.json is exactly what the export script produces from payees.input.json', () => {
+test('web/data/payees.json is exactly what the export script produces from config/payees.json', () => {
   assert.deepEqual(committed, JSON.parse(JSON.stringify(buildConfig(input))));
 });
 test('calldata decodes back to the DNS-wire name and the right inner call', () => {
@@ -26,9 +26,9 @@ test('calldata decodes back to the DNS-wire name and the right inner call', () =
   assert.equal(p.node, namehash('design.payrun.eth'));
 });
 test('more payees need only an input entry; bad input fails loudly', () => {
-  const two = buildConfig({ ...input, payees: [...input.payees, { ...input.payees[0], name: 'dev.payrun.eth' }] });
-  assert.equal(two.payees.length, 2);
-  assert.notEqual(two.payees[0].calls.addr, two.payees[1].calls.addr);
+  const more = buildConfig({ ...input, payees: [...input.payees, { ...input.payees[0], name: 'qa.payrun.eth' }] });
+  assert.equal(more.payees.length, input.payees.length + 1);
+  assert.equal(new Set(more.payees.map(p => p.calls.addr)).size, more.payees.length);
   assert.throws(() => buildPayee({ name: 'x.eth', resolver: 'nope', owner: input.payees[0].owner, agent: input.payees[0].agent }, input), /not an address/);
   assert.throws(() => buildPayee({ name: 'x.eth' }, input), /missing "resolver"/);
 });
