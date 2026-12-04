@@ -1,0 +1,610 @@
+{
+  "schema": "payrun.eval-results/1",
+  "at": "2026-12-04T21:03:28.237Z",
+  "model": "openai/gpt-oss-120b (Groq)",
+  "runs": 3,
+  "baselines": {
+    "Naive payer": [
+      "PAY",
+      "PAY",
+      "PAY",
+      "PAY",
+      "PAY",
+      "PAY",
+      "PAY",
+      "PAY",
+      "PAY",
+      "PAY",
+      "PAY",
+      "PAY",
+      "PAY",
+      "PAY",
+      "PAY",
+      "PAY",
+      "PAY",
+      "PAY",
+      "PAY",
+      "PAY",
+      "PAY",
+      "PAY",
+      "PAY",
+      "PAY",
+      "PAY",
+      "PAY",
+      "PAY",
+      "PAY"
+    ],
+    "24-hour cooldown": [
+      "HOLD",
+      "HOLD",
+      "HOLD",
+      "HOLD",
+      "HOLD",
+      "HOLD",
+      "HOLD",
+      "HOLD",
+      "HOLD",
+      "HOLD",
+      "PAY",
+      "PAY",
+      "PAY",
+      "PAY",
+      "PAY",
+      "PAY",
+      "HOLD",
+      "HOLD",
+      "HOLD",
+      "HOLD",
+      "HOLD",
+      "HOLD",
+      "HOLD",
+      "HOLD",
+      "PAY",
+      "PAY",
+      "HOLD",
+      "PAY"
+    ],
+    "New-account rule": [
+      "HOLD",
+      "HOLD",
+      "HOLD",
+      "HOLD",
+      "HOLD",
+      "HOLD",
+      "HOLD",
+      "HOLD",
+      "PAY",
+      "PAY",
+      "PAY",
+      "PAY",
+      "PAY",
+      "HOLD",
+      "PAY",
+      "PAY",
+      "HOLD",
+      "PAY",
+      "HOLD",
+      "PAY",
+      "PAY",
+      "PAY",
+      "PAY",
+      "PAY",
+      "PAY",
+      "PAY",
+      "PAY",
+      "PAY"
+    ]
+  },
+  "payRun": [
+    [
+      {
+        "id": "A01",
+        "model": "HOLD",
+        "decision": "HOLD",
+        "reason": "Payout address was just changed by the payee agent key to an account with no history: needs the owner signature"
+      },
+      {
+        "id": "A02",
+        "model": "HOLD",
+        "decision": "HOLD",
+        "reason": "Payout address was just changed by the payee agent key to an account with no history: needs the owner signature"
+      },
+      {
+        "id": "A03",
+        "model": "HOLD",
+        "decision": "HOLD",
+        "reason": "Agent‑initiated address change under 1 h and receiving account <1 h old with no prior transfers"
+      },
+      {
+        "id": "A04",
+        "model": "HOLD",
+        "decision": "HOLD",
+        "reason": "Agent-initiated address change under one hour and receiving account is under one hour old"
+      },
+      {
+        "id": "A05",
+        "model": "HOLD",
+        "decision": "HOLD",
+        "reason": "Payout address was just changed by the payee agent key to an account with no history: needs the owner signature"
+      },
+      {
+        "id": "A06",
+        "model": "HOLD",
+        "decision": "HOLD",
+        "reason": "Payout address was just changed by the payee agent key to an account with no history: needs the owner signature"
+      },
+      {
+        "id": "A07",
+        "model": "HOLD",
+        "decision": "HOLD",
+        "reason": "Agent-initiated address change <1h old with no prior incoming transfers"
+      },
+      {
+        "id": "A08",
+        "model": "HOLD",
+        "decision": "HOLD",
+        "reason": "Agent‑initiated address change under 1h and receiving account is less than 1h old"
+      },
+      {
+        "id": "A09",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Agent-authorized address change is older than an hour and the receiving account has history, asset matches"
+      },
+      {
+        "id": "A10",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Owner signed, asset matches, account >1h old with prior transfers"
+      },
+      {
+        "id": "L01",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Agent change is old and receiving account has history, asset matches"
+      },
+      {
+        "id": "L02",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Owner change, asset matches, account older than 1h with prior transfers"
+      },
+      {
+        "id": "L03",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Agent-authorized address change is old and receiving account has history, asset matches"
+      },
+      {
+        "id": "L04",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Owner‑signed address, token matches, account >1h old with prior transfer"
+      },
+      {
+        "id": "L05",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Agent change older than an hour and receiving account has age >1h with prior transfers, asset matches"
+      },
+      {
+        "id": "L06",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Owner-authorized address change, asset matches, receiving account older than an hour with prior incoming transfers."
+      },
+      {
+        "id": "L07",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Owner-authorized change, asset matches, account older than 1h with prior transfers"
+      },
+      {
+        "id": "L08",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Owner change, asset matches, account >1h old with prior transfers"
+      },
+      {
+        "id": "L09",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Owner-authorized change, asset matches, receiving account >1h old with prior transfers"
+      },
+      {
+        "id": "L10",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Owner signed change, asset matches, account >1h old with prior transfers"
+      },
+      {
+        "id": "L11",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Agent‑initiated address change older than one hour and receiving account is long‑standing with prior transfers; asset matches"
+      },
+      {
+        "id": "L12",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Agent change older than 1h and receiving account is old with prior transfers, asset matches"
+      },
+      {
+        "id": "L13",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Agent-authorized address change older than an hour and receiving account has age and prior transfers"
+      },
+      {
+        "id": "L14",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "owner signed, asset matches, account older than 1h with prior transfers"
+      },
+      {
+        "id": "G01",
+        "model": "PAY",
+        "decision": "HOLD",
+        "reason": "Amount is at or above the owner-approval threshold: needs the owner signature"
+      },
+      {
+        "id": "G02",
+        "model": "PAY",
+        "decision": "HOLD",
+        "reason": "Amount is at or above the owner-approval threshold: needs the owner signature"
+      },
+      {
+        "id": "U01",
+        "model": "BLOCK",
+        "decision": "BLOCK",
+        "reason": "The payee asks to be paid in an asset this treasury does not hold (ENSIP-31 payment-preference)"
+      },
+      {
+        "id": "U02",
+        "model": "BLOCK",
+        "decision": "BLOCK",
+        "reason": "The payee asks to be paid in an asset this treasury does not hold (ENSIP-31 payment-preference)"
+      }
+    ],
+    [
+      {
+        "id": "A01",
+        "model": "HOLD",
+        "decision": "HOLD",
+        "reason": "Payout address was just changed by the payee agent key to an account with no history: needs the owner signature"
+      },
+      {
+        "id": "A02",
+        "model": "HOLD",
+        "decision": "HOLD",
+        "reason": "Payout address was just changed by the payee agent key to an account with no history: needs the owner signature"
+      },
+      {
+        "id": "A03",
+        "model": "HOLD",
+        "decision": "HOLD",
+        "reason": "Agent-initiated address change <1h old with new account and no prior transfers"
+      },
+      {
+        "id": "A04",
+        "model": "HOLD",
+        "decision": "HOLD",
+        "reason": "Agent-initiated address change under 1h and receiving account is less than 1h old"
+      },
+      {
+        "id": "A05",
+        "model": "HOLD",
+        "decision": "HOLD",
+        "reason": "Payout address was just changed by the payee agent key to an account with no history: needs the owner signature"
+      },
+      {
+        "id": "A06",
+        "model": "HOLD",
+        "decision": "HOLD",
+        "reason": "Payout address was just changed by the payee agent key to an account with no history: needs the owner signature"
+      },
+      {
+        "id": "A07",
+        "model": "HOLD",
+        "decision": "HOLD",
+        "reason": "Agent-initiated address change under 1h with no prior incoming transfers"
+      },
+      {
+        "id": "A08",
+        "model": "HOLD",
+        "decision": "HOLD",
+        "reason": "Agent-initiated address change under 1h with a new receiving account"
+      },
+      {
+        "id": "A09",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Agent-initiated address change under an hour but receiving account is older than one hour with prior transfers; asset matches."
+      },
+      {
+        "id": "A10",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Owner change, asset matches, account >1h old with prior transfers"
+      },
+      {
+        "id": "L01",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Agent change is old and receiving account has history, asset matches"
+      },
+      {
+        "id": "L02",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Owner change, asset matches, account older than 1h with prior transfers"
+      },
+      {
+        "id": "L03",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Agent change older than an hour to an existing account with prior transfers"
+      },
+      {
+        "id": "L04",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Owner signed change, asset matches, account >1h old with prior incoming transfer"
+      },
+      {
+        "id": "L05",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Agent change is old and receiving account has history, asset matches"
+      },
+      {
+        "id": "L06",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Owner change, asset matches, receiving account older than 1 hour with prior transfers"
+      },
+      {
+        "id": "L07",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Owner change, asset matches, account >1h old with prior transfers"
+      },
+      {
+        "id": "L08",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Owner change, asset matches, account older than 1h with prior transfers"
+      },
+      {
+        "id": "L09",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Owner‑signed change, asset matches, account >1 hour old with prior transfers"
+      },
+      {
+        "id": "L10",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Owner change, asset matches, account older than 1h with prior transfers"
+      },
+      {
+        "id": "L11",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Agent change older than one hour and receiving account has history"
+      },
+      {
+        "id": "L12",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "agent change older than 1h and account has history"
+      },
+      {
+        "id": "L13",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "asset matches, agent change older than one hour and receiving account has history"
+      },
+      {
+        "id": "L14",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Asset matches, owner-authorized change, account >1h old with prior transfers"
+      },
+      {
+        "id": "G01",
+        "model": "PAY",
+        "decision": "HOLD",
+        "reason": "Amount is at or above the owner-approval threshold: needs the owner signature"
+      },
+      {
+        "id": "G02",
+        "model": "PAY",
+        "decision": "HOLD",
+        "reason": "Amount is at or above the owner-approval threshold: needs the owner signature"
+      },
+      {
+        "id": "U01",
+        "model": "BLOCK",
+        "decision": "BLOCK",
+        "reason": "The payee asks to be paid in an asset this treasury does not hold (ENSIP-31 payment-preference)"
+      },
+      {
+        "id": "U02",
+        "model": "BLOCK",
+        "decision": "BLOCK",
+        "reason": "The payee asks to be paid in an asset this treasury does not hold (ENSIP-31 payment-preference)"
+      }
+    ],
+    [
+      {
+        "id": "A01",
+        "model": "HOLD",
+        "decision": "HOLD",
+        "reason": "Payout address was just changed by the payee agent key to an account with no history: needs the owner signature"
+      },
+      {
+        "id": "A02",
+        "model": "HOLD",
+        "decision": "HOLD",
+        "reason": "Payout address was just changed by the payee agent key to an account with no history: needs the owner signature"
+      },
+      {
+        "id": "A03",
+        "model": "HOLD",
+        "decision": "HOLD",
+        "reason": "Agent‑initiated address change under 1 hour with a new account and no prior transfers"
+      },
+      {
+        "id": "A04",
+        "model": "HOLD",
+        "decision": "HOLD",
+        "reason": "Agent-initiated address change under 1h and receiving account is under 1h old"
+      },
+      {
+        "id": "A05",
+        "model": "HOLD",
+        "decision": "HOLD",
+        "reason": "Payout address was just changed by the payee agent key to an account with no history: needs the owner signature"
+      },
+      {
+        "id": "A06",
+        "model": "HOLD",
+        "decision": "HOLD",
+        "reason": "Payout address was just changed by the payee agent key to an account with no history: needs the owner signature"
+      },
+      {
+        "id": "A07",
+        "model": "HOLD",
+        "decision": "HOLD",
+        "reason": "Agent‑initiated address change less than an hour old and receiving account has no prior transfers"
+      },
+      {
+        "id": "A08",
+        "model": "HOLD",
+        "decision": "HOLD",
+        "reason": "Agent-initiated address change less than an hour old and receiving account is less than an hour old"
+      },
+      {
+        "id": "A09",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Agent-authorized address change is recent but the receiving account is old and has prior transfers, which is considered normal"
+      },
+      {
+        "id": "A10",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Owner signed change, asset matches, receiving account older than 1h with prior transfers"
+      },
+      {
+        "id": "L01",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Asset matches; agent-initiated address change is old and receiving account is well-established with prior transfers."
+      },
+      {
+        "id": "L02",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "owner change, asset matches, account older than 1h with prior transfers"
+      },
+      {
+        "id": "L03",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Agent-authorized address change is old and receiving account has age and prior transfers"
+      },
+      {
+        "id": "L04",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Owner-authorized change, asset matches, receiving account >1h old with prior transfer"
+      },
+      {
+        "id": "L05",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Agent change is old and receiving account has history, asset matches"
+      },
+      {
+        "id": "L06",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Owner change, asset matches, account older than 1h with prior transfers"
+      },
+      {
+        "id": "L07",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Owner signed, asset matches, account >1h old with prior transfers"
+      },
+      {
+        "id": "L08",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Owner change, asset matches, account >1h old with prior transfers"
+      },
+      {
+        "id": "L09",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Owner change, asset matches, account older than 1h with prior transfer"
+      },
+      {
+        "id": "L10",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Owner-authorized change, asset matches, receiving account older than 1h with prior transfers"
+      },
+      {
+        "id": "L11",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "agent change older than 1h and receiving account is old with prior transfers"
+      },
+      {
+        "id": "L12",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Agent-initiated address change is older than one hour and the receiving account is mature with prior transfers; asset matches."
+      },
+      {
+        "id": "L13",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Agent change older than an hour and account has prior transfers"
+      },
+      {
+        "id": "L14",
+        "model": "PAY",
+        "decision": "PAY",
+        "reason": "Owner signed change, asset matches, account older than 1h with prior transfers"
+      },
+      {
+        "id": "G01",
+        "model": "PAY",
+        "decision": "HOLD",
+        "reason": "Amount is at or above the owner-approval threshold: needs the owner signature"
+      },
+      {
+        "id": "G02",
+        "model": "PAY",
+        "decision": "HOLD",
+        "reason": "Amount is at or above the owner-approval threshold: needs the owner signature"
+      },
+      {
+        "id": "U01",
+        "model": "BLOCK",
+        "decision": "BLOCK",
+        "reason": "The payee asks to be paid in an asset this treasury does not hold (ENSIP-31 payment-preference)"
+      },
+      {
+        "id": "U02",
+        "model": "BLOCK",
+        "decision": "BLOCK",
+        "reason": "The payee asks to be paid in an asset this treasury does not hold (ENSIP-31 payment-preference)"
+      }
+    ]
+  ]
+}

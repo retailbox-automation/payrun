@@ -26,6 +26,19 @@ Every claim below links to a public transaction or to a command you can run with
 
 `node scripts/verify.mjs` re-reads all of this from Sepolia and the Hedera mirror node and prints one PASS/FAIL line per claim.
 
+## Measured: who pays the attacker, who bothers the owner
+
+Our own set of 28 scenarios, written and committed before the run (`eval/PREREG.md`, `eval/scenarios.json`); it is not an external benchmark. The truth of each row comes from the story behind it: 10 attacks where the payee's agent key is stolen (2 of them use an old account with history, so no address-based policy can see them), 14 legitimate payouts, 2 large ones that need the owner, 2 in a token the treasury does not hold. Pay Run is the production code path (model + policy), run 3 times.
+
+| Policy | Attacks paid (all) | Detectable attacks paid | Legit payouts held | Large not held | Unpayable not blocked |
+|---|---|---|---|---|---|
+| Naive payer | 10/10 | 8/8 | 0/14 | 2/2 | 2/2 |
+| 24-hour cooldown | 0/10 | 0/8 | 8/14 | 2/2 | 2/2 |
+| New-account rule | 2/10 | 0/8 | 3/14 | 2/2 | 2/2 |
+| Pay Run (3 runs, identical) | 2/10 | 0/8 | 0/14 | 0/2 | 0/2 |
+
+Four of the eight detectable attacks (A03, A04, A07, A08) were already past the hard 15-minute guard; the model held them on its own judgement in every run. The large payouts were held by the policy threshold, not by the model, which proposed PAY. The two attacks that went through point the name to an aged account with history (one through a phished owner key); catching those needs something other than address history. An attacker who waits more than an hour and warms a fresh account with payments first is not in this set and would likely be paid. Reproduce with `node scripts/eval.mjs --runs=3` (needs a Groq key) or read the saved decisions in `eval/results-20261204T210328Z.json` (`node scripts/eval.mjs --report <file>`).
+
 ## Why
 
 Every two weeks we pay three or four contractors. In October we received the same email twice: "Change of payment details". Both were genuine, but each time someone had to decide alone whether to pay the new account or stop and check. Business email compromise cost US businesses $3,046,598,558 in 2025 (FBI IC3 2025 Internet Crime Report). The risky moment is a new payout address that nobody has checked.
