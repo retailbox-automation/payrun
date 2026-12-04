@@ -43,9 +43,9 @@ test('the registry has exactly the five read-only tools and no tool name suggest
 
 test('list_runs: newest first, counts by disposition, swap units', async () => {
   const out = await registry().call('list_runs', {});
-  assert.equal(out.runs[0].runId, 'run-20261204-195514-76a8');
-  assert.deepEqual(out.runs[0].counts, { PAY: 1, HOLD: 0, BLOCK: 0 });
-  assert.equal(out.runs[0].swapUnits, '60000');
+  const cancelRun = out.runs.find(r => r.runId === 'run-20261204-195514-76a8');
+  assert.deepEqual(cancelRun.counts, { PAY: 1, HOLD: 0, BLOCK: 0 });
+  assert.equal(cancelRun.swapUnits, '60000');
   const mixed = out.runs.find(r => r.runId === 'run-20261204-194917-db6b');
   assert.deepEqual(mixed.counts, { PAY: 1, HOLD: 1, BLOCK: 1 });
   const times = out.runs.map(r => r.startedAt).filter(Boolean);

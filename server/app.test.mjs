@@ -42,11 +42,12 @@ before(async () => {
 });
 after(() => { for (const s of [main, limited, site]) s.close(); rmSync(tmp, { recursive: true, force: true }); });
 
-test('GET / without a page on this branch serves the placeholder; headers are set on every response', async () => {
+test('GET / serves the demo page (or the placeholder where web/index.html is absent); headers are set on every response', async () => {
   const r = await raw(mainPort);
   assert.equal(r.status, 200);
   assert.match(r.headers['content-type'], /^text\/html/);
-  assert.match(r.text, /not on this branch yet/);
+  const { existsSync } = await import('node:fs');
+  assert.match(r.text, existsSync(join(realRoot, 'web', 'index.html')) ? /<title>[^<]*Pay Run/ : /not on this branch yet/);
   assert.match(r.headers['content-security-policy'], /connect-src 'self' https:\/\/testnet\.mirrornode\.hedera\.com https:\/\/ethereum-sepolia-rpc\.publicnode\.com/);
   assert.equal(r.headers['x-content-type-options'], 'nosniff');
   assert.equal(r.headers['referrer-policy'], 'no-referrer');
