@@ -1,0 +1,4 @@
+[
+  {"payee": "dev.payrun.eth", "amount": "210000", "memo": "Milestone 2 delivery"},
+  {"payee": "ops.payrun.eth", "amount": "20000", "memo": "Weekend on-call"}
+]

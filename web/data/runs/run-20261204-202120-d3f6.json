@@ -1,0 +1,107 @@
+{
+  "schema": "payrun.run/1",
+  "runId": "run-20261204-202120-d3f6",
+  "startedAt": "2026-12-04T20:21:20Z",
+  "finishedAt": "2026-12-04T20:21:29Z",
+  "ens": {
+    "chainId": 11155111,
+    "rpc": "https://ethereum-sepolia-rpc.publicnode.com",
+    "universalResolver": "0xeeeeeeee14d718c2b47d9923deab1335e144eeee",
+    "parent": "payrun.eth"
+  },
+  "hedera": {
+    "network": "testnet",
+    "mirror": "https://testnet.mirrornode.hedera.com/api/v1",
+    "token": "0.0.5449",
+    "tokenDecimals": 6,
+    "owner": "0.0.11713633",
+    "treasury": "0.0.11713644",
+    "topic": "0.0.11717624"
+  },
+  "limits": {
+    "fundingCap": "370000",
+    "approvalThreshold": "200000",
+    "freshSeconds": 900
+  },
+  "payees": [
+    {
+      "name": "dev.payrun.eth",
+      "resolver": "0xcd42c9FEb9415c42009bC96913B432d28f5E5ED9",
+      "owner": "0xa10162AaB281754bb7017248cb6209CF69e1FCA6",
+      "agent": "0xd4e9AC070Da40EA3DF44A58E3c8427a4b647C4f4",
+      "address": "0x66c9e539683c3673f14820d6e6b5054a89402072",
+      "accountId": "0.0.11713647",
+      "preference": "0x00010000020128140000000000000000000000000000000000001549",
+      "tokenMatches": true,
+      "changeAuthor": "owner",
+      "changeTx": "0x116476de1020a67ff0b1ff611a25c2ddc5579507622d7b97406da7c7b6dd216a",
+      "changeBlockTime": "2026-12-04T20:04:48Z",
+      "secondsSinceChange": 960,
+      "accountAgeSeconds": 113658,
+      "priorTransfers": 4
+    },
+    {
+      "name": "ops.payrun.eth",
+      "resolver": "0x36a2Ce5eA5356308352DdF3ACA8108E3a0Fa0a24",
+      "owner": "0xa10162AaB281754bb7017248cb6209CF69e1FCA6",
+      "agent": "0xf83BC3595C5d75F22B11613490a43654Daa36f00",
+      "address": "0x5fde22f826a364f97e83ff85802e0ab6a6c66214",
+      "accountId": "0.0.11713649",
+      "preference": "0x00010000020128140000000000000000000000000000000000068cda",
+      "tokenMatches": false,
+      "changeAuthor": "owner",
+      "changeTx": "0x55ffdf644159f1cbe9d3f3e25fc0e4b0214646aba89b15d3b7c0a3e763987e9a",
+      "changeBlockTime": "2026-12-04T19:42:36Z",
+      "secondsSinceChange": 2292,
+      "accountAgeSeconds": 113644,
+      "priorTransfers": 2
+    }
+  ],
+  "rows": [
+    {
+      "id": "run-20261204-202120-d3f6-1",
+      "name": "dev.payrun.eth",
+      "required": "210000",
+      "modelDecision": "PAY",
+      "disposition": "HOLD",
+      "reason": "Amount is at or above the owner-approval threshold: needs the owner signature",
+      "sourceFailure": null,
+      "payout": {
+        "mode": "owner",
+        "scheduleId": "0.0.11734279",
+        "txId": "0.0.11713644-1796415678-585820904",
+        "scheduledTxId": "0.0.11713644-1796415678-585820904",
+        "expiry": "1796416285.661000000"
+      },
+      "audit": {
+        "topic": "0.0.11717624",
+        "sequence": 15,
+        "consensusTimestamp": null
+      }
+    },
+    {
+      "id": "run-20261204-202120-d3f6-2",
+      "name": "ops.payrun.eth",
+      "required": "20000",
+      "modelDecision": "BLOCK",
+      "disposition": "BLOCK",
+      "reason": "The payee asks to be paid in an asset this treasury does not hold (ENSIP-31 payment-preference)",
+      "sourceFailure": null,
+      "payout": null,
+      "audit": {
+        "topic": "0.0.11717624",
+        "sequence": 16,
+        "consensusTimestamp": null
+      }
+    }
+  ],
+  "swap": null,
+  "actions": [
+    {
+      "type": "owner-sign",
+      "scheduleId": "0.0.11734279",
+      "evmTx": "0x974a022c76cc19778b1f403156bed4ac009b70070dff4294b92da3bda8d83dad",
+      "at": "2026-12-04T20:22:08Z"
+    }
+  ]
+}
