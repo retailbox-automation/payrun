@@ -107,7 +107,8 @@ async function startRun(runId) {
   S.mirror = makeMirror(run.hedera.mirror);
   S.rpc = makeRpc(run.ens.rpc);
   const note = run.note ? `${run.note} ` : '';
-  $('run-note').textContent = `${note}Run ${run.runId}, finished ${run.finishedAt ?? NOT_RECORDED}.`;
+  $('run-note').textContent = run.finishedAt ? `${note}Run ${run.runId}, finished ${run.finishedAt}.`
+    : `${note}Run ${run.runId} is in progress: payouts are scheduled and the cancel window is being watched.`;
   paint();
 
   load('token', () => S.mirror.token(run.hedera.token));
@@ -250,7 +251,7 @@ function heldFacts(row) {
   const ens = slot(`ens:${row.name}`), acct = slot(`acct:${row.name}`);
   if (ens.status === 'error') return h('p', { class: 'why amber' }, 'Why it was held: ', slotFail(`ens:${row.name}`));
   if (ens.status !== 'ok' || !ens.value.change) return null;
-  const decisionMs = timestampToMs(row.audit?.consensusTimestamp) ?? (S.run.finishedAt ? Date.parse(S.run.finishedAt) : null);
+  const decisionMs = timestampToMs(row.audit?.consensusTimestamp) ?? (S.run.finishedAt ? Date.parse(S.run.finishedAt) : (S.run.startedAt ? Date.parse(S.run.startedAt) : null));
   const { change, signer } = ens.value;
   if (decisionMs == null) return null;
   const parts = [h('b', null, 'Why it was held (facts at decision time, ', formatUtc(decisionMs), '): ')];

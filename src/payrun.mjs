@@ -67,6 +67,16 @@ async function main() {
   if (plan.rows.some(row => row.sourceFailure)) process.exitCode = 1;
   if (!writing) return;
   let adapters, executed = null, actions = [];
+  // The record is written as soon as payouts are scheduled (finishedAt null), so the page shows waiting schedules live,
+  // and rewritten when the cancel-window watch ends.
+  const writeRecord = finished => {
+    const record = buildRunRecord({ runId, startedAt, finishedAt: finished ? nowIso() : null, limits, config, observed, plan, executed, actions, hedera: HEDERA });
+    writeFileSync(new URL(`web/data/runs/${runId}.json`, root), JSON.stringify(record, null, 2) + '\n');
+    const index = readJson('web/data/runs/index.json');
+    index.runs = [runId, ...index.runs.filter(r => r !== runId)];
+    writeFileSync(new URL('web/data/runs/index.json', root), JSON.stringify(index, null, 2) + '\n');
+    print({ step: 'run-record', file: `web/data/runs/${runId}.json`, finished });
+  };
   try {
     adapters = await makeHederaActions({ testnetConfirmed: true, treasurySecret: process.env.HEDERA_TESTNET_AGENT_TREASURY_ECDSA_PRIVATE_KEY,
       topic: HEDERA.topic, onTx: print, windowSeconds, holdWindowSeconds, revalidate: async row => {
@@ -76,6 +86,7 @@ async function main() {
       } });
     executed = await executePlan(plan, adapters);
     print({ step: 'executed', rows: executed.map(r => ({ id: r.id, disposition: r.disposition, schedule: r.payout?.scheduleId ?? null, audit: r.audit })) });
+    writeRecord(false);
     actions = await watchWindow(executed, { check: row => adapters.revalidate(row), cancel: id => adapters.cancel(id), audit: r => adapters.audit(r) });
     if (actions.length) print({ step: 'window-actions', actions });
   } catch (error) {
@@ -83,14 +94,7 @@ async function main() {
     process.exitCode = 1;
   } finally {
     adapters?.close();
-    if (executed) {
-      const record = buildRunRecord({ runId, startedAt, finishedAt: nowIso(), limits, config, observed, plan, executed, actions, hedera: HEDERA });
-      writeFileSync(new URL(`web/data/runs/${runId}.json`, root), JSON.stringify(record, null, 2) + '\n');
-      const index = readJson('web/data/runs/index.json');
-      index.runs = [runId, ...index.runs.filter(r => r !== runId)];
-      writeFileSync(new URL('web/data/runs/index.json', root), JSON.stringify(index, null, 2) + '\n');
-      print({ step: 'run-record', file: `web/data/runs/${runId}.json` });
-    }
+    if (executed) writeRecord(true);
   }
 }
 
