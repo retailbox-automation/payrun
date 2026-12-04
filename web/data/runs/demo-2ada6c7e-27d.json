@@ -1,0 +1,61 @@
+{
+  "schema": "payrun.run/1",
+  "runId": "demo-2ada6c7e-27d",
+  "startedAt": null,
+  "finishedAt": "2026-12-03T19:16:52Z",
+  "note": "First live run, reconstructed from the chain on 2026-12-04: HOLD scheduled without the owner's signature; at expiry the network rejected it with INVALID_SIGNATURE and the payee received nothing.",
+  "ens": {
+    "chainId": 11155111,
+    "rpc": "https://ethereum-sepolia-rpc.publicnode.com",
+    "universalResolver": "0xeeeeeeee14d718c2b47d9923deab1335e144eeee",
+    "parent": "payrun.eth"
+  },
+  "hedera": {
+    "network": "testnet",
+    "mirror": "https://testnet.mirrornode.hedera.com/api/v1",
+    "token": "0.0.5449",
+    "tokenDecimals": 6,
+    "owner": "0.0.11713633",
+    "treasury": "0.0.11713644",
+    "topic": "0.0.11717624"
+  },
+  "limits": { "fundingCap": "500000", "approvalThreshold": "200000", "freshSeconds": 900 },
+  "payees": [
+    {
+      "name": "design.payrun.eth",
+      "resolver": "0xeCA0A2a4120F149c6Cc9b770cc39f0E8169df7aa",
+      "owner": "0xa10162AaB281754bb7017248cb6209CF69e1FCA6",
+      "agent": "0x9502fe1EDD3E9E5047DB2e846189e2FcBe39E644",
+      "address": "0xe6838351700f73db143dfa6bb66b14200907b9d5",
+      "accountId": "0.0.11713646",
+      "preference": "0x00010000020128140000000000000000000000000000000000001549",
+      "tokenMatches": true,
+      "changeAuthor": "agent",
+      "changeTx": "0x4746d3578d1539c276a02192f8f640aad32534a1e1875abb73aa4b4f4d57d097",
+      "changeBlockTime": "2026-12-03T18:53:12Z",
+      "secondsSinceChange": null,
+      "accountAgeSeconds": null,
+      "priorTransfers": null
+    }
+  ],
+  "rows": [
+    {
+      "id": "demo-2ada6c7e-27d",
+      "name": "design.payrun.eth",
+      "required": "50000",
+      "modelDecision": null,
+      "disposition": "HOLD",
+      "reason": "Recent agent‑written routing change (<1h) despite token match and sufficient account age; ambiguity warrants hold",
+      "payout": {
+        "mode": "owner",
+        "scheduleId": "0.0.11717757",
+        "txId": "0.0.11713644-1796325405-022801469",
+        "scheduledTxId": "0.0.11713644-1796325405-022801469",
+        "expiry": "1796325501.316000000"
+      },
+      "audit": { "topic": "0.0.11717624", "sequence": 2, "consensusTimestamp": "1796325412.558613882" }
+    }
+  ],
+  "swap": null,
+  "actions": []
+}
