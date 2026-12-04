@@ -26,8 +26,7 @@ export async function executePlan(plan,{revalidate,swap,schedule,audit}) {
     if (row.disposition==='PAY') payout=await schedule(row,'allowance');
     if (row.disposition==='HOLD') payout=await schedule(row,'owner');
     const execution={...row,payout,trade:row.disposition==='PAY'?trade:null};
-    await audit(execution);
-    results.push(execution);
+    results.push({...execution,audit:await audit(execution)??null});
   }
   return results;
 }

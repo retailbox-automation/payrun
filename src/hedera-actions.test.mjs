@@ -20,3 +20,16 @@ test('в HTS сумма остаётся в минимальных единиц�
   }
   assert.throws(()=>h.scheduledTransfer({...base,mode:'model'}),/режим/);
 });
+test('получатель принимает токен по связи или по автоассоциации; удалённый — никогда',()=>{
+  assert.equal(h.canReceive({deleted:false,max_automatic_token_associations:0},[{token_id:'0.0.5449'}]),true);
+  assert.equal(h.canReceive({deleted:false,max_automatic_token_associations:-1},[]),true);
+  assert.equal(h.canReceive({deleted:false,max_automatic_token_associations:0},[]),false);
+  assert.equal(h.canReceive({deleted:true,max_automatic_token_associations:-1},[]),false);
+});
+test('мандат — остаток allowance владельца казначею на этот токен; чужие строки не считаются',()=>{
+  const a={owner:'0.0.11713633',spender:'0.0.11713644',token_id:'0.0.5449',amount:120000,amount_granted:200000};
+  assert.equal(h.mandateFrom([a]),120000n);
+  assert.equal(h.mandateFrom([{...a,spender:'0.0.9'}]),0n);
+  assert.equal(h.mandateFrom([]),0n);
+  assert.throws(()=>h.mandateFrom([a,a]),/Неоднозначный/);
+});

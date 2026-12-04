@@ -1,4 +1,4 @@
-import {AccountId,Client,ContractExecuteTransaction,Hbar,PrivateKey,ScheduleCreateTransaction,Timestamp,TopicMessageSubmitTransaction,TransferTransaction} from '@hiero-ledger/sdk';
+import {AccountId,Client,ContractExecuteTransaction,Hbar,PrivateKey,ScheduleCreateTransaction,ScheduleDeleteTransaction,Timestamp,TopicMessageSubmitTransaction,TransferTransaction} from '@hiero-ledger/sdk';
 import {createPublicClient,encodeFunctionData,http,isAddressEqual,parseAbi,toBytes} from 'viem';
 import {privateKeyToAccount} from 'viem/accounts';
 import {hederaTestnet} from 'viem/chains';
@@ -29,6 +29,21 @@ export function scheduledTransfer({token,owner,recipient,units,memo,mode}) {
   if (mode==='allowance') tx.addApprovedTokenTransfer(token,owner,-units);
   else tx.addTokenTransfer(token,owner,-units);
   return tx.addTokenTransfer(token,recipient,units);
+}
+// Получатель может принять токен: связь уже есть или аккаунт ассоциирует токены сам (max_automatic_token_associations = -1).
+export function canReceive(account,relations) {
+  if (!account || account.deleted!==false) return false;
+  if (Array.isArray(relations) && relations.some(t=>t.token_id===token)) return true;
+  return account.max_automatic_token_associations===-1;
+}
+// Мандат казначея = остаток allowance владельца на токен; его держит сеть, а не наш код.
+export function mandateFrom(allowances,{owner:o=owner,spender=treasury,tokenId=token}={}) {
+  const match=(allowances??[]).filter(a=>a.owner===o && a.spender===spender && a.token_id===tokenId);
+  if (match.length>1) throw new Error('Неоднозначный мандат');
+  return match.length ? BigInt(match[0].amount) : 0n;
+}
+export async function readMandate() {
+  return mandateFrom((await mirrored(`accounts/${owner}/allowances/tokens?spender.id=${treasury}&token.id=${token}`)).allowances);
 }
 async function mirrored(route) {
   const response=await fetch(mirror+route,{signal:AbortSignal.timeout(10_000)});
@@ -79,7 +94,8 @@ export async function makeHederaActions({testnetConfirmed,treasurySecret,topic,r
     schedule:async (row,mode)=>{
       const recipient=row.evidence.accountId;
       if (await revalidate(row)!==true) throw new Error(`Снимок ENS устарел для ${row.id}`);
-      await tokenBalance(recipient);
+      const [account,relations]=await Promise.all([mirrored(`accounts/${recipient}`),mirrored(`accounts/${recipient}/tokens?token.id=${token}`)]);
+      if (!canReceive(account,relations.tokens)) throw new Error(`Получатель ${recipient} не может принять токен`);
       const transfer=scheduledTransfer({token,owner,recipient,units:row.required,memo:`payrun:${row.id}`,mode});
       const expiry=Timestamp.fromDate(new Date(Date.now()+90_000));
       const tx=await new ScheduleCreateTransaction().setScheduledTransaction(transfer).setWaitForExpiry(true)
@@ -89,10 +105,17 @@ export async function makeHederaActions({testnetConfirmed,treasurySecret,topic,r
       if (!receipt.scheduleId || !receipt.scheduledTransactionId) throw new Error('Нет ID расписания в receipt');
       return {txId,scheduleId:receipt.scheduleId.toString(),scheduledTxId:receipt.scheduledTransactionId.toString(),expiry:expiry.toString(),mode};
     },
+    cancel:async scheduleId=>{
+      if (!/^0\.0\.\d+$/.test(scheduleId)) throw new Error('Неверный ID расписания');
+      const {txId}=await send(new ScheduleDeleteTransaction().setScheduleId(scheduleId).setMaxTransactionFee(fee).freezeWith(client).sign(key),'cancel');
+      return {txId,scheduleId};
+    },
     audit:async record=>{
       const message=json({id:record.id,disposition:record.disposition,units:record.required,reason:String(record.reason).slice(0,200),
-        ensHash:record.evidence.ensHash,scheduleId:record.payout?.scheduleId??null,swapTx:record.trade?.txId??null});
-      await send(new TopicMessageSubmitTransaction().setTopicId(topic).setMessage(message).setMaxTransactionFee(fee),'audit');
+        ensHash:record.evidence?.ensHash??null,scheduleId:record.payout?.scheduleId??null,swapTx:record.trade?.txId??null,
+        event:record.event??null});
+      const {receipt}=await send(new TopicMessageSubmitTransaction().setTopicId(topic).setMessage(message).setMaxTransactionFee(fee),'audit');
+      return {topic,sequence:Number(receipt.topicSequenceNumber)};
     },
   };
 }
