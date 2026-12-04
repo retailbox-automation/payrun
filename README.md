@@ -22,6 +22,7 @@ Every claim below links to a public transaction or to a command you can run with
 | If a route changes while a payment waits, the agent deletes the payment | [schedule 0.0.11733908](https://hashscan.io/testnet/schedule/0.0.11733908), HCS message #9 | `deleted: true`, never executed; the audit log says why |
 | A payee can ask to be paid in a token the treasury does not hold, and the agent blocks it | [ENSIP-31 change by the ops agent](https://sepolia.etherscan.io/tx/0xcb34f64a839aa7812af1c7bbe800d398edc69d9a204a99eccc99883a597d60f5), HCS message #14 | `payment-preference` pointed to Circle USDC `0.0.429274`; the row was blocked with that reason |
 | The treasury agent publishes what it does and how to reach it (ENSIP-26) | [`treasury.payrun.eth` records](https://sepolia.app.ens.domains/treasury.payrun.eth?tab=records), [agent-context write](https://sepolia.etherscan.io/tx/0xc8408431d55bd46ea69aa94dad141721ee4f8dbc0b1bc3a970c91f7e0b8e1e63) | `agent-context` and `agent-endpoint[mcp]`, written by the treasury agent's own key |
+| The treasury agent is registered in the ERC-8004 identity registry and linked both ways to its ENS name (ENSIP-25) | [register agent #11641](https://sepolia.etherscan.io/tx/) in `0x8004A818…BD9e`, [ENSIP-25 record](https://sepolia.etherscan.io/tx/) | the registration file (on chain, a `data:` URI) lists `treasury.payrun.eth` as its ENS service; the name carries `agent-registration[<registry>][11641] = 1`; `verify` checks both directions |
 | Every decision is on a public audit log | [HCS topic 0.0.11717624](https://hashscan.io/testnet/topic/0.0.11717624) | one JSON message per decision: invoice, outcome, reason, ENS change hash, schedule id, swap tx |
 
 `node scripts/verify.mjs` re-reads all of this from Sepolia and the Hedera mirror node and prints one PASS/FAIL line per claim.
@@ -115,6 +116,9 @@ Hedera testnet (SDK `@hiero-ledger/sdk` 2.91.0):
 - SaucerSwap V1 accepted the recipient's EVM alias where the long-zero address failed with `Safe token transfer failed!`.
 - Fees are priced in USD, so in HBAR they move with the rate: creating an account cost more than 1 HBAR on December 4, and a 1 HBAR fee ceiling returned `INSUFFICIENT_TX_FEE`.
 - The portal faucet gives 10 HBAR per address per day.
+
+ERC-8004 on Sepolia:
+- Registering with a fully on-chain `data:` URI costs about 3,000 gas per stored byte pair: an 845-character registration file used about 3.0 million gas, so keep the file short or host it.
 
 ## Before the start and what is new
 

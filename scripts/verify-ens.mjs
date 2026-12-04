@@ -5,6 +5,7 @@ import { namehash, packetToBytes } from 'viem/ens';
 import { hederaTestnetAsset, hederaTestnetCoinType } from '../spike/payment-record.mjs';
 import { permissioned, read, rpc, ur } from '../spike/ens-v2.mjs';
 import { assertSepolia } from '../spike/sepolia.mjs';
+import { ensip25Key, registry } from './add-agent-identity.mjs';
 
 const TOKEN = '0x0000000000000000000000000000000000001549';
 const setter = (name, method, value) => {
@@ -59,6 +60,15 @@ export async function verifyEns(config) {
     const wire = toHex(packetToBytes(t.name));
     const own = encodeFunctionData({ abi: permissioned.abi, functionName: 'setText', args: [wire, 'agent-context', 'x'] });
     add(`${t.name} agent may edit its own agent-context`, (await simulateAs(t.agent, t.resolver, own)) === 'allowed', t.agent);
+    if (t.erc8004) {
+      const id = BigInt(t.erc8004.agentId);
+      const mark = await rpc.getEnsText({ name: t.name, key: ensip25Key(id), universalResolverAddress: ur.address });
+      add(`${t.name} → ERC-8004 agent #${id}: ENSIP-25 record agent-registration[…][${id}] is set`, typeof mark === 'string' && mark.length > 0, mark);
+      const uri = await rpc.readContract({ ...registry, functionName: 'tokenURI', args: [id] });
+      const file = JSON.parse(Buffer.from(String(uri).split(',')[1] ?? '', 'base64').toString() || '{}');
+      add(`ERC-8004 agent #${id} → its registration file names ${t.name} and points back to the registry`,
+        file.services?.some(x => x.name === 'ENS' && x.endpoint === t.name) && file.registrations?.some(r => String(r.agentId) === String(id)), file.name);
+    }
     add(`${t.name} agent cannot change its own payout address (owner-only)`, (await simulateAs(t.agent, t.resolver, setter(t.name, 'setAddress', probe))) === 'EACUnauthorizedAccountRoles', t.agent);
   }
   return checks;
