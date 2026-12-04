@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pay Run — live demo</title>
+  <meta name="description" content="A treasury agent that pays contractors by their ENS names. Everything on this page is read live from Sepolia (ENS) and Hedera testnet.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312233a'/%3E%3Cpath d='M8 12l8-5 8 5-8 5zM8 18l8 5 8-5' fill='none' stroke='%231aa38b' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+  <aside class="side" id="top">
+    <div class="brand"><span class="logo" aria-hidden="true"></span>Pay Run</div>
+    <nav aria-label="Sections">
+      <a href="#queue">Payout queue</a>
+      <a href="#payees">Payees</a>
+      <a href="#ens">ENS record change</a>
+      <a href="#swap">Swap</a>
+      <a href="#ledger">Ledger</a>
+      <a href="#verify">Verify it yourself</a>
+    </nav>
+    <p class="side-note">Test tokens only. No wallet, no login.</p>
+  </aside>
+
+  <main>
+    <header class="hero">
+      <h1>Pay Run — a treasury agent that pays contractors by their ENS names</h1>
+      <p class="lede">Everything below is read live from Sepolia (ENS) and Hedera testnet. No wallet, no login. Test tokens only.</p>
+      <div class="toolbar">
+        <label class="run-select">Run
+          <select id="run-select" aria-label="Choose a run"></select>
+        </label>
+        <button type="button" id="refresh" class="btn">Refresh live data</button>
+        <span id="refreshed" class="muted" aria-live="polite"></span>
+      </div>
+      <p id="run-note" class="muted run-note"></p>
+    </header>
+
+    <section id="queue" class="card-wrap" aria-labelledby="h-queue">
+      <h2 id="h-queue">Payout queue</h2>
+      <p class="sub">What the agent decided for each payout, and where each one stands right now.</p>
+      <div id="queue-body" class="card"></div>
+    </section>
+
+    <section id="payees" class="card-wrap" aria-labelledby="h-payees">
+      <h2 id="h-payees">Payees</h2>
+      <p class="sub">What the ENS name says today, and what the Hedera account behind it looks like.</p>
+      <div id="payees-body" class="grid"></div>
+    </section>
+
+    <section id="ens" class="card-wrap" aria-labelledby="h-ens">
+      <h2 id="h-ens">ENS record change</h2>
+      <p class="sub">The last time each payout address was set, and who signed it.</p>
+      <div id="ens-body" class="grid"></div>
+    </section>
+
+    <section id="swap" class="card-wrap" aria-labelledby="h-swap">
+      <h2 id="h-swap">Swap</h2>
+      <p class="sub">The agent swaps only what it has cleared to pay. Held money stays put.</p>
+      <div id="swap-body" class="card"></div>
+    </section>
+
+    <section id="ledger" class="card-wrap" aria-labelledby="h-ledger">
+      <h2 id="h-ledger">Ledger</h2>
+      <p class="sub">Every decision is written to a Hedera Consensus Service topic. Scheduled transactions are read back from the mirror node.</p>
+      <div class="grid two">
+        <div id="sched-body" class="card"></div>
+        <div id="hcs-body" class="card"></div>
+      </div>
+    </section>
+
+    <section id="verify" class="card-wrap" aria-labelledby="h-verify">
+      <h2 id="h-verify">Verify it yourself</h2>
+      <p class="sub">Do not trust this page. Each claim has a link where you can see it on the networks.</p>
+      <div id="verify-body" class="card"></div>
+    </section>
+
+    <footer class="foot">
+      <p>Built during ETHGlobal Agentic Markets (Dec 3–6, 2026)</p>
+      <p>prepared by Mikh<span class="ai">ai</span>l · <a id="repo-link" href="#repo">source repository</a></p>
+    </footer>
+  </main>
+
+  <script type="module" src="app.js"></script>
+  <noscript><p class="noscript">This page reads Sepolia and Hedera testnet live in your browser, so it needs JavaScript.</p></noscript>
+</body>
+</html>
