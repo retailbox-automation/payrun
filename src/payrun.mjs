@@ -35,7 +35,8 @@ async function main() {
   const [file, flag, ...rest] = process.argv.slice(2);
   const writing = flag === '--execute-hedera-testnet';
   if (flag && !writing) throw new Error('Unknown flag');
-  const windowSeconds = Number(rest.find(a => a.startsWith('--window='))?.split('=')[1] ?? 90);
+  const opt = (name, dflt) => Number(rest.find(a => a.startsWith(`--${name}=`))?.split('=')[1] ?? dflt);
+  const windowSeconds = opt('window', 90), holdWindowSeconds = opt('hold-window', 1800);
   const config = readJson('config/payees.json');
   const runId = `run-${nowIso().replace(/[-:]/g, '').replace('T', '-').slice(0, 15)}-${randomUUID().slice(0, 4)}`;
   const startedAt = nowIso();
@@ -58,7 +59,7 @@ async function main() {
   let adapters, executed = null, actions = [];
   try {
     adapters = await makeHederaActions({ testnetConfirmed: true, treasurySecret: process.env.HEDERA_TESTNET_AGENT_TREASURY_ECDSA_PRIVATE_KEY,
-      topic: HEDERA.topic, onTx: print, windowSeconds, revalidate: async row => {
+      topic: HEDERA.topic, onTx: print, windowSeconds, holdWindowSeconds, revalidate: async row => {
         const latest = await ens(row.name);
         const destination = await observeAccount(latest.address);
         return latest.tokenMatches && latest.hash === row.evidence.ensHash && destination.accountId === row.evidence.accountId;

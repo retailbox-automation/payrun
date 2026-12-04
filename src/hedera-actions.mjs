@@ -50,8 +50,9 @@ async function mirrored(route) {
   if (!response.ok) throw new Error(`Hedera mirror HTTP ${response.status}`);
   return response.json();
 }
-export async function makeHederaActions({testnetConfirmed,treasurySecret,topic,revalidate,onTx,windowSeconds=90}) {
+export async function makeHederaActions({testnetConfirmed,treasurySecret,topic,revalidate,onTx,windowSeconds=90,holdWindowSeconds=windowSeconds}) {
   if (!Number.isInteger(windowSeconds) || windowSeconds<30 || windowSeconds>600) throw new RangeError('Окно отмены: 30–600 с');
+  if (!Number.isInteger(holdWindowSeconds) || holdWindowSeconds<30 || holdWindowSeconds>86_400) throw new RangeError('Срок ожидания подписи: 30 с – 24 ч');
   if (testnetConfirmed!==true || await rpc.getChainId()!==296) throw new Error('Разрешён только явный Hedera testnet');
   if (topic!=='0.0.11717624') throw new Error('Не наш топик testnet');
   if (!isAddressEqual(privateKeyToAccount(treasurySecret).address,alias)) throw new Error('Не наш тестовый казначей');
@@ -98,7 +99,7 @@ export async function makeHederaActions({testnetConfirmed,treasurySecret,topic,r
       const [account,relations]=await Promise.all([mirrored(`accounts/${recipient}`),mirrored(`accounts/${recipient}/tokens?token.id=${token}`)]);
       if (!canReceive(account,relations.tokens)) throw new Error(`Получатель ${recipient} не может принять токен`);
       const transfer=scheduledTransfer({token,owner,recipient,units:row.required,memo:`payrun:${row.id}`,mode});
-      const expiry=Timestamp.fromDate(new Date(Date.now()+windowSeconds*1000));
+      const expiry=Timestamp.fromDate(new Date(Date.now()+(mode==='owner'?holdWindowSeconds:windowSeconds)*1000));
       const tx=await new ScheduleCreateTransaction().setScheduledTransaction(transfer).setWaitForExpiry(true)
         .setExpirationTime(expiry).setPayerAccountId(AccountId.fromString(treasury)).setAdminKey(key.publicKey)
         .setMaxTransactionFee(fee).freezeWith(client).sign(key);
