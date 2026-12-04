@@ -1,6 +1,7 @@
 // Change a payee's payout route in ENS, signed either by the payee's agent key or by the owner key.
 //   node scripts/route-change.mjs <label> agent --new-account --write   → fresh Hedera account (0 transfers), agent writes it
 //   node scripts/route-change.mjs <label> owner --keep --write          → owner re-signs the current address (owner-signed, fresh event)
+//   node scripts/route-change.mjs <label> owner --to=0x… --write        → owner points the name back to a known account
 // Testnet only: Sepolia ENSv2 + Hedera testnet. Keys come from the environment, never from files.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -21,8 +22,10 @@ export function routeRequest(label, author, mode) {
   const payee = config.payees.find(p => p.name === `${label}.payrun.eth`);
   assert.ok(payee, `unknown payee ${label}`);
   assert.ok(['agent', 'owner'].includes(author), 'author: agent | owner');
-  assert.ok(['--new-account', '--keep'].includes(mode), 'mode: --new-account | --keep');
-  return { payee, author, fresh: mode === '--new-account', keyEnv: author === 'owner' ? 'SEPOLIA_OWNER_PRIVATE_KEY' : `SEPOLIA_AGENT_${label.toUpperCase()}_PRIVATE_KEY` };
+  const to = /^--to=(0x[0-9a-fA-F]{40})$/.exec(mode ?? '')?.[1]?.toLowerCase() ?? null;
+  assert.ok(['--new-account', '--keep'].includes(mode) || to, 'mode: --new-account | --keep | --to=0x…');
+  assert.ok(!to || author === 'owner', 'only the owner points a name to a chosen account');
+  return { payee, author, to, fresh: mode === '--new-account', keyEnv: author === 'owner' ? 'SEPOLIA_OWNER_PRIVATE_KEY' : `SEPOLIA_AGENT_${label.toUpperCase()}_PRIVATE_KEY` };
 }
 
 async function freshAccount() {
@@ -55,7 +58,7 @@ async function main() {
   assert.ok(isAddressEqual(signer.address, author === 'owner' ? config.owner : req.payee.agent), 'key does not match the configured signer');
   const name = req.payee.name;
   const current = await rpc.getEnsAddress({ name, coinType: hederaTestnetCoinType, universalResolverAddress: ur.address });
-  const target = req.fresh ? await freshAccount() : { evm: current.toLowerCase(), accountId: null };
+  const target = req.fresh ? await freshAccount() : { evm: req.to ?? current.toLowerCase(), accountId: null };
   if (req.fresh) print({ step: 'hedera-account', ...target });
   const data = encodeFunctionData({ abi: permissioned.abi, functionName: 'setAddress', args: [toHex(packetToBytes(name)), hederaTestnetCoinType, target.evm] });
   const receipt = await send(signer, `${label}-${author}-setAddress`, { to: req.payee.resolver, data });

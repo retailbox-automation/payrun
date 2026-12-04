@@ -17,4 +17,6 @@ test('смену маршрута подписывает либо ключ аг�
   assert.equal(routeRequest('dev', 'owner', '--keep').fresh, false);
   assert.throws(() => routeRequest('treasury', 'agent', '--keep'));
   assert.throws(() => routeRequest('dev', 'model', '--keep'));
+  assert.equal(routeRequest('dev', 'owner', '--to=0x66C9E539683C3673F14820D6E6B5054A89402072').to, '0x66c9e539683c3673f14820d6e6b5054a89402072');
+  assert.throws(() => routeRequest('dev', 'agent', '--to=0x66c9e539683c3673f14820d6e6b5054a89402072'));
 });
