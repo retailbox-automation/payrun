@@ -1,8 +1,18 @@
-import { decodeFunctionResult, encodeFunctionData, isAddress, isAddressEqual, parseAbi, parseAbiItem, toHex } from 'viem';
+import { createPublicClient, http, decodeFunctionResult, encodeFunctionData, isAddress, isAddressEqual, parseAbi, parseAbiItem, toHex } from 'viem';
 import { namehash, normalize, packetToBytes } from 'viem/ens';
 import { permissioned, rpc, ur } from '../spike/ens-v2.mjs';
 import { assertSepolia } from '../spike/sepolia.mjs';
 import { hederaTestnetCoinType, hederaTestnetAsset } from '../spike/payment-record.mjs';
+
+const archiveLogs = createPublicClient({transport:http('https://sepolia.gateway.tenderly.co',{timeout:8000,retryCount:0})});
+export async function readAddressLogs(query,primary=rpc,archive=archiveLogs) {
+  try { return await primary.getLogs(query); }
+  catch (e) {
+    if (!/pruned history unavailable/i.test(`${e?.details??''} ${e?.message??''}`)) throw e;
+    assertSepolia(await archive.getChainId());
+    return archive.getLogs(query);
+  }
+}
 
 const addressEvent = parseAbiItem('event AddressUpdated(uint256 indexed recordId,uint256 coinType,bytes addressBytes)');
 const recordAbi = parseAbi(['function getRecordId(bytes32) view returns (uint256)']);
@@ -50,7 +60,7 @@ export async function observeName({name,resolver:expectedResolver,owner,agent,fi
   let event;
   for (let to=tip.number; to>=firstBlock;) {
     const from=to-4999n>firstBlock?to-4999n:firstBlock;
-    const logs=await rpc.getLogs({address:resolver,event:addressEvent,args:{recordId},fromBlock:from,toBlock:to,strict:true});
+    const logs=await readAddressLogs({address:resolver,event:addressEvent,args:{recordId},fromBlock:from,toBlock:to,strict:true});
     if (logs.some(x=>x.args.coinType===hederaTestnetCoinType)) {
       event=selectAddressUpdate(logs,recordId,address);
       break;

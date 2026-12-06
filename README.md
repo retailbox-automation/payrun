@@ -123,6 +123,10 @@ Hedera testnet (SDK `@hiero-ledger/sdk` 2.91.0):
 ERC-8004 on Sepolia:
 - Registering with a fully on-chain `data:` URI is priced by its length: an 845-character registration file used 3,037,402 gas (about 3,600 gas per character), so keep the file short or host it.
 
+Bloxchain on Sepolia:
+- The official BasicFactory mint [used 76,738,279 gas](https://sepolia.etherscan.io/tx/0x1769fe5cf2b802b31ecc20d0875f05d1da86b7466da88c6d7e613c3dfc3a3774). PublicNode sometimes returned `OperationFailed` during estimation; Tenderly gave a usable estimate but refused the broadcast. Estimating on Tenderly and broadcasting on PublicNode worked after checking chain ID and nonce on both.
+- The isolated resolver for `gov.payrun.eth` accepted a [request to grant one address-writing permission](https://sepolia.etherscan.io/tx/0xef2cf641c40d4302e1bbf163902086e1c362137b8d261615a2cadb1cc28d8b23). Request #4 was pending with no permission granted when read at block 12275576. Its release time was 06 Dec 2026 at 11:07:12 UTC. This is a separate demonstration of access control; the Hedera payout flow does not depend on it.
+
 ## Before the start and what is new
 
 Planning documents (vision, design, spike checklist) were written before the hackathon started; no code, designs or assets existed before December 3, 2026 17:00 UTC. The first commit adds only the MIT license. Everything in this repository was written during the event. We did not reuse code from our earlier projects; we used their lessons about Hedera only as notes.
@@ -131,7 +135,7 @@ Libraries and references: `viem` 2.58.8 (MIT), `@hiero-ledger/sdk` 2.91.0 (Apach
 
 ## How AI was used
 
-Mikhail, the author, chose the concept, the two prizes and the demo scenario, and set the boundaries: testnet only, no real money, and the model never moves money on its own because the limits live in the network. The code was written with Claude Code: an orchestrating session planned and accepted the work, and a build session wrote the code and tests in small commits, ran each testnet spike, checked the result on chain before building on it, and drafted this README. Two parts were delegated to Claude sub-agents on their own branches and merged after review: the demo page (`web/`, branch `web/demo-page`) and the read-only MCP server (`server/`, branch `mcp/read-only-server`). Planning documents and the sub-agent briefs are in `docs/planning/` and `docs/ai/`. At runtime the treasury agent's decisions come from `openai/gpt-oss-120b` on Groq. The prompt is in `src/treasury-model.mjs`.
+Mikhail, the author, chose the concept, the sponsor tracks and the demo scenario. Payout execution uses test tokens only, and the model cannot override the policy or network controls. On December 3–4 we used Claude Opus in Claude Code to plan, write and test the core, check it on chain and draft the documentation. The demo page (`web/`, branch `web/demo-page`) and read-only MCP server (`server/`, branch `mcp/read-only-server`) were built by subagents on separate branches and merged after review. On December 5 we used ChatGPT (GPT-6.2 Sol) in the same coding environment to implement and validate the Bloxchain testnet integration and prepare the submission. Planning documents and subagent briefs are in `docs/planning/` and `docs/ai/`. At runtime the treasury agent's decisions come from `openai/gpt-oss-120b` on Groq. The prompt is in `src/treasury-model.mjs`.
 
 ## Limits and things not solved
 

@@ -24,3 +24,6 @@ test('автор устанавливается только по tx.from и ц�
   assert.equal(records.classifyAuthor({from:owner,to:resolver},resolver,owner,agent),'owner');
   assert.equal(records.classifyAuthor({from:agent,to:owner},resolver,owner,agent),'unknown');
 });
+
+import { readAddressLogs } from "./ens-evidence.mjs";
+test("pruned history falls back for the same bounded read", async()=>{const query={fromBlock:1n,toBlock:2n}; let seen; const primary={getLogs:async()=>{throw Object.assign(new Error("RPC Request failed"),{details:"pruned history unavailable"})}}; const archive={getChainId:async()=>11155111,getLogs:async q=>{seen=q;return ["log"]}}; assert.deepEqual(await readAddressLogs(query,primary,archive),["log"]); assert.equal(seen,query); await assert.rejects(readAddressLogs(query,{getLogs:async()=>{throw new Error("other failure")}},archive),/other failure/);});
