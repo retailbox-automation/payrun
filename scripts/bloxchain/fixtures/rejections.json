@@ -1,0 +1,58 @@
+{
+  "source": "Sepolia receipts and transactions, recorded with scripts/bloxchain/evidence.mjs replayRevertData",
+  "recordedAt": "2026-12-06T14:51:02.747Z",
+  "ownerTooEarly": {
+    "receipt": {
+      "transactionHash": "0x57e39ccb1f0071a2d148321261c01003a12caa046281dd680a7942a5b6e023fa",
+      "blockNumber": {
+        "bigint": "12275676"
+      },
+      "status": "reverted",
+      "from": "0xa10162aab281754bb7017248cb6209cf69e1fca6",
+      "to": "0xd328a57225c2132b36cf3764c33858345b3a4a4a",
+      "gasUsed": {
+        "bigint": "108184"
+      }
+    },
+    "tx": {
+      "hash": "0x57e39ccb1f0071a2d148321261c01003a12caa046281dd680a7942a5b6e023fa",
+      "from": "0xa10162aab281754bb7017248cb6209cf69e1fca6",
+      "to": "0xd328a57225c2132b36cf3764c33858345b3a4a4a",
+      "input": "0x805f14ab0000000000000000000000000000000000000000000000000000000000000004",
+      "gas": {
+        "bigint": "900000"
+      },
+      "blockNumber": {
+        "bigint": "12275676"
+      }
+    },
+    "revertData": "0xee142cd7000000000000000000000000000000000000000000000000000000006b1541e0000000000000000000000000000000000000000000000000000000006b13f5dc"
+  },
+  "agentApprove": {
+    "receipt": {
+      "transactionHash": "0x145f322e0f27c464635b3765ea9ef27910bb5c7f51490bf803f257b36d82f5b7",
+      "blockNumber": {
+        "bigint": "12275677"
+      },
+      "status": "reverted",
+      "from": "0x9502fe1edd3e9e5047db2e846189e2fcbe39e644",
+      "to": "0xd328a57225c2132b36cf3764c33858345b3a4a4a",
+      "gasUsed": {
+        "bigint": "97231"
+      }
+    },
+    "tx": {
+      "hash": "0x145f322e0f27c464635b3765ea9ef27910bb5c7f51490bf803f257b36d82f5b7",
+      "from": "0x9502fe1edd3e9e5047db2e846189e2fcbe39e644",
+      "to": "0xd328a57225c2132b36cf3764c33858345b3a4a4a",
+      "input": "0x805f14ab0000000000000000000000000000000000000000000000000000000000000004",
+      "gas": {
+        "bigint": "900000"
+      },
+      "blockNumber": {
+        "bigint": "12275677"
+      }
+    },
+    "revertData": "0xf37a34420000000000000000000000009502fe1edd3e9e5047db2e846189e2fcbe39e644"
+  }
+}
