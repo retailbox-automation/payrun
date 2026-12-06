@@ -1,0 +1,30 @@
+# node scripts/bloxchain/verify.mjs   (run at 2026-12-06T14:54:56Z, read-only, no keys)
+# @bloxchain/sdk 2.0.2, @bloxchain/contracts 2.0.0, node v26.12.1
+
+PASS  account 0xd328a57225c2132B36cF3764C33858345b3A4a4a was minted by the official BasicFactory 0xd0B7fb73518a6F02A06213c909EcB9F410C48Da8 (createx-v1.1.0)
+PASS  owner is 0xa10162AaB281754bb7017248cb6209CF69e1FCA6
+      0xa10162AaB281754bb7017248cb6209CF69e1FCA6
+PASS  broadcaster is 0x89DDC1d5fEF4405E1BF91a4cAc610970e71E07FF
+      0x89DDC1d5fEF4405E1BF91a4cAc610970e71E07FF
+PASS  recovery is 0x981C51AF2139557135a953514f7212C8fAFE8B32
+      0x981C51AF2139557135a953514f7212C8fAFE8B32
+PASS  time lock is 86400 s
+      86400
+PASS  whitelist for grantSetterRoles (0xccd3eaff) is exactly [0x9B16CbdD90cf2aaAC0C546fAbEc99dD73023F740]
+      0x9B16CbdD90cf2aaAC0C546fAbEc99dD73023F740
+PASS  gov.payrun.eth resolves through the isolated resolver 0x9B16CbdD90cf2aaAC0C546fAbEc99dD73023F740
+      0x9B16CbdD90cf2aaAC0C546fAbEc99dD73023F740
+PASS  request #4 was made by the agent 0x9502fe1EDD3E9E5047DB2e846189e2FcBe39E644 for grantSetterRoles on the resolver
+PASS  request #4 status is COMPLETED
+      COMPLETED, release time 2026-12-06T11:07:12.000Z
+PASS  approval 0x2d73f38c… by the owner after release: receipt success, inner COMPLETED
+      block 12282560 at 2026-12-06T13:36:00.000Z, inner COMPLETED
+PASS  resolver hasRoles(agent, setAddress for gov.payrun.eth) is true
+      true
+PASS  REJECTED: owner approves before the release time (0x57e39ccb…): reverted, approveTimeLockExecution(4), BeforeReleaseTime
+      BeforeReleaseTime: Current time is before release time {"releaseTime":"1796555232","currentTime":"1796470236"}
+PASS  REJECTED: agent tries to approve its own request (0x145f322e…): reverted, approveTimeLockExecution(4), NoPermission
+      NoPermission: Caller 0x9502fe1EDD3E9E5047DB2e846189e2FcBe39E644 does not have permission {"caller":"0x9502fe1EDD3E9E5047DB2e846189e2FcBe39E644"}
+
+13 checks, 0 failed
+exit code: 0

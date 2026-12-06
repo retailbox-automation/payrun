@@ -74,11 +74,53 @@ flowchart LR
 ### What Enhanced Access Control guarantees here, and what it does not
 EAC guarantees that a payee's agent key can change only its payout address and payment preference, only on its own name, and that the owner can revoke that right. It does not limit spending: money limits come from the Hedera allowance and the owner-signed schedules above.
 
+## Bloxchain: a governed permission for the resolver
+
+Uses `@bloxchain/sdk` 2.0.2 and `@bloxchain/contracts` 2.0.0 (MPL-2.0), installed from npm; none of their files are copied into this repository.
+
+The payee agent can only **ask** for the right to write the payout address in a separate resolver, `gov.payrun.eth`. The owner approves after a 24-hour delay. The agent cannot approve its own request, and the owner cannot approve it early. These rules are enforced by a Bloxchain governed account on Sepolia, `0xd328a57225c2132B36cF3764C33858345b3A4a4a`.
+
+### Setup: check it without keys
+
+```bash
+npm ci --ignore-scripts
+node scripts/bloxchain/verify.mjs      # 13 checks; exit code 0 when all pass
+node --test scripts/bloxchain/         # offline tests of the rejection decoding, on recorded receipts
+```
+
+`verify.mjs` reads the account through `@bloxchain/sdk` (`BasicFactory.isClone`, `GuardController` owner, broadcaster, recovery, delay, whitelist and request record, `readInnerOutcomes`, `decodeRevert`) and the resolver permission through `viem`. The two rejected transactions are replayed as `eth_call` against the block before them to recover the revert reason. Old receipts that the public RPC has pruned are read from an archive endpoint. The saved output is in `docs/bloxchain-verify-run.txt`. The scripts that created all of this, and how to repeat it on Sepolia, are in `scripts/bloxchain/`.
+
+### Architecture
+
+- **Owner** `0xa10162Aa…FCA6`: minted the account with the official factory, signs configuration, and is the only role that can approve or cancel the agent's request, and only directly (no meta-approve on this operation, so the delay cannot be skipped).
+- **Broadcaster** `0x89DDC1d5…07FF`: sends the owner-signed configuration batches and pays their gas. It has no right to grant or approve anything.
+- **Agent** `0x9502fe1E…E644` (the payee agent key of `design.payrun.eth`): role `PAYEE_AGENT`, which may only request `grantSetterRoles(bytes,address)` on the resolver.
+- **Isolated resolver** `0x9B16CbdD…F740` for `gov.payrun.eth`: a separate ENSv2 PermissionedResolver whose only admin is the governed account. The account's whitelist for `grantSetterRoles` holds exactly this one address. Neither the owner key nor the agent key is an admin there.
+
+This is kept apart from the Hedera payouts on purpose: the payout flow above does not depend on it, and no existing payee resolver was changed. It shows the governance pattern on one permission that matters to Pay Run: who may change where a contractor gets paid.
+
+### Transactions
+
+| Action | Explorer | What you will see |
+|---|---|---|
+| Mint the governed account | [0x1769fe5c…3774](https://eth-sepolia.blockscout.com/tx/0x1769fe5cf2b802b31ecc20d0875f05d1da86b7466da88c6d7e613c3dfc3a3774) | official `BasicFactory` `0xd0b7fb73…8da8` (catalogue `createx-v1.1.0`) `cloneBlox`, 86,400 s delay, 76,738,279 gas |
+| Guard configuration | [0x8321b3b7…0bce](https://eth-sepolia.blockscout.com/tx/0x8321b3b7a8bbf57de102859c538727fda23b39682d32057933f082d8ace40bce) | owner-signed batch: register `grantSetterRoles(bytes,address)`, whitelist only the isolated resolver; inner status COMPLETED |
+| Role configuration | [0xc621a60c…257e](https://eth-sepolia.blockscout.com/tx/0xc621a60cea2d13991020006076955bd8c73ad2f36b938ecde06266afc2d4257e) | role `PAYEE_AGENT` with request only; owner gets direct approve and cancel; inner status COMPLETED |
+| Request #4 by the agent | [0xef2cf641…8b23](https://eth-sepolia.blockscout.com/tx/0xef2cf641c40d4302e1bbf163902086e1c362137b8d261615a2cadb1cc28d8b23) | `executeWithTimeLock` from the agent, record #4 PENDING, release time 2026-12-06 11:07:12 UTC |
+| **REJECTED**: owner approves before the release time | [0x57e39ccb…23fa](https://eth-sepolia.blockscout.com/tx/0x57e39ccb1f0071a2d148321261c01003a12caa046281dd680a7942a5b6e023fa) | `approveTimeLockExecution(4)` reverted with `BeforeReleaseTime` |
+| **REJECTED**: agent approves its own request | [0x145f322e…f5b7](https://eth-sepolia.blockscout.com/tx/0x145f322e0f27c464635b3765ea9ef27910bb5c7f51490bf803f257b36d82f5b7) | `approveTimeLockExecution(4)` reverted with `NoPermission(agent)` |
+| **ALLOWED**: owner approves after the release time | [0x2d73f38c…2948](https://eth-sepolia.blockscout.com/tx/0x2d73f38c4ea4cca9cd4c422e1d8c99a43187a2ccf03c5bf3612eb77d50cc2948) | block 12282560; record #4 COMPLETED; the resolver now returns `hasRoles = true` for the agent's address record |
+
+Resolver set-up: [deploy](https://eth-sepolia.blockscout.com/tx/0xc231b0dde1cf48ac65c19b586b5b2004d4f8e3f08666265f0b08e4e38d19c995), [register `gov.payrun.eth`](https://eth-sepolia.blockscout.com/tx/0x7a2eb46289b8c30f847ae10e7c508003b4f56741a975a3f981b60057b0cfa2bd).
+
+How the SDK was used, stated plainly: the account was minted through the official factory at the official catalogue address by ABI with `viem`, because the npm package-age guard on our machine was still holding back SDK 2.0.2 and contracts 2.0.0 at that time (they were published on December 2). The configuration and request scripts also call the account by its official ABI. `@bloxchain/sdk` 2.0.2 is used in the read-only check (`scripts/bloxchain/verify.mjs`), as it was when request #4 was first read back as COMPLETED.
+
 ## Verify it yourself
 
 ```bash
 npm ci --ignore-scripts
 node scripts/verify.mjs          # ENS roles, isolation, every recorded run against the mirror node; no keys
+node scripts/bloxchain/verify.mjs  # Bloxchain governed account, request #4 and the two rejections; no keys
 npm test                         # unit tests (node --test)
 npm start                        # the demo page and /mcp on http://localhost:8080, read-only
 ```
@@ -125,17 +167,18 @@ ERC-8004 on Sepolia:
 
 Bloxchain on Sepolia:
 - The official BasicFactory mint [used 76,738,279 gas](https://sepolia.etherscan.io/tx/0x1769fe5cf2b802b31ecc20d0875f05d1da86b7466da88c6d7e613c3dfc3a3774). PublicNode sometimes returned `OperationFailed` during estimation; Tenderly gave a usable estimate but refused the broadcast. Estimating on Tenderly and broadcasting on PublicNode worked after checking chain ID and nonce on both.
-- The isolated resolver for `gov.payrun.eth` accepted a [request to grant one address-writing permission](https://sepolia.etherscan.io/tx/0xef2cf641c40d4302e1bbf163902086e1c362137b8d261615a2cadb1cc28d8b23). Request #4 was pending with no permission granted when read at block 12275576. Its release time was 06 Dec 2026 at 11:07:12 UTC. This is a separate demonstration of access control; the Hedera payout flow does not depend on it.
+- The isolated resolver for `gov.payrun.eth` accepted a [request to grant one address-writing permission](https://eth-sepolia.blockscout.com/tx/0xef2cf641c40d4302e1bbf163902086e1c362137b8d261615a2cadb1cc28d8b23) (request #4, released on 06 Dec 2026 at 11:07:12 UTC). An early approval by the owner was rejected with `BeforeReleaseTime` and an approval by the agent with `NoPermission`; the owner's [approval after the release time](https://eth-sepolia.blockscout.com/tx/0x2d73f38c4ea4cca9cd4c422e1d8c99a43187a2ccf03c5bf3612eb77d50cc2948) completed and the permission now exists. See "Bloxchain: a governed permission for the resolver" above.
+- A configuration batch can succeed outside and fail inside: the guard batch with a 1M internal gas allowance had a successful receipt and an inner `FAILED` record; 3M completed. Read the inner status (`readInnerOutcomes`), not only the receipt.
 
 ## Before the start and what is new
 
 Planning documents (vision, design, spike checklist) were written before the hackathon started; no code, designs or assets existed before December 3, 2026 17:00 UTC. The first commit adds only the MIT license. Everything in this repository was written during the event. We did not reuse code from our earlier projects; we used their lessons about Hedera only as notes.
 
-Libraries and references: `viem` 2.58.8 (MIT), `@hiero-ledger/sdk` 2.91.0 (Apache-2.0), ABI fragments of `ensdomains/contracts-v2` tag `v1.0.1` (MIT), the SaucerSwap V1 router interface, Groq's OpenAI-compatible API.
+Libraries and references: `viem` 2.58.8 (MIT), `@hiero-ledger/sdk` 2.91.0 (Apache-2.0), `@bloxchain/sdk` 2.0.2 and `@bloxchain/contracts` 2.0.0 (MPL-2.0, unmodified, from npm), ABI fragments of `ensdomains/contracts-v2` tag `v1.0.1` (MIT), the SaucerSwap V1 router interface, Groq's OpenAI-compatible API.
 
 ## How AI was used
 
-Mikhail, the author, chose the concept, the sponsor tracks and the demo scenario. Payout execution uses test tokens only, and the model cannot override the policy or network controls. On December 3–4 we used Claude Opus in Claude Code to plan, write and test the core, check it on chain and draft the documentation. The demo page (`web/`, branch `web/demo-page`) and read-only MCP server (`server/`, branch `mcp/read-only-server`) were built by subagents on separate branches and merged after review. On December 5 we used ChatGPT (GPT-6.2 Sol) in the same coding environment to implement and validate the Bloxchain testnet integration and prepare the submission. Planning documents and subagent briefs are in `docs/planning/` and `docs/ai/`. At runtime the treasury agent's decisions come from `openai/gpt-oss-120b` on Groq. The prompt is in `src/treasury-model.mjs`.
+Mikhail, the author, chose the concept, the sponsor tracks and the demo scenario. Payout execution uses test tokens only, and the model cannot override the policy or network controls. On December 3–4 we used Claude Opus in Claude Code to plan, write and test the core, check it on chain and draft the documentation. The demo page (`web/`, branch `web/demo-page`) and read-only MCP server (`server/`, branch `mcp/read-only-server`) were built by subagents on separate branches and merged after review. On December 5 we used ChatGPT (GPT-6.2 Sol) in the same coding environment to implement and validate the Bloxchain testnet integration and prepare the submission. On December 6 we used Claude Opus in Claude Code to move the Bloxchain scripts into this repository and write the read-only check `scripts/bloxchain/verify.mjs`. Planning documents and subagent briefs are in `docs/planning/` and `docs/ai/`. At runtime the treasury agent's decisions come from `openai/gpt-oss-120b` on Groq. The prompt is in `src/treasury-model.mjs`.
 
 ## Limits and things not solved
 
