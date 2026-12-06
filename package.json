@@ -7,6 +7,8 @@
     "node": ">=22"
   },
   "dependencies": {
+    "@bloxchain/contracts": "2.0.0",
+    "@bloxchain/sdk": "2.0.2",
     "@hiero-ledger/sdk": "2.91.0",
     "viem": "2.58.8"
   }
